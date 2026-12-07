@@ -1,0 +1,39 @@
+{
+  "lot": "msgbatch_0181LzvDC1qmfEKP2ozNAqVe",
+  "date": "2026-12-07T19:24:53",
+  "tour": "fable/tours/tour1.json",
+  "test": true,
+  "cout_max_usd": 0.0617,
+  "requetes": {
+    "t1-tiers-lisse-test": {
+      "modele": "claude-sonnet-5-5",
+      "effort": "low",
+      "max_tokens": 2000,
+      "jetons_entree_estimes": 2363
+    },
+    "t2-familles-polynomiales-test": {
+      "modele": "claude-sonnet-5-5",
+      "effort": "low",
+      "max_tokens": 2000,
+      "jetons_entree_estimes": 2322
+    },
+    "t3-par-l-absurde-test": {
+      "modele": "claude-sonnet-5-5",
+      "effort": "low",
+      "max_tokens": 2000,
+      "jetons_entree_estimes": 2327
+    },
+    "t4-entree-minimale-test": {
+      "modele": "claude-sonnet-5-5",
+      "effort": "low",
+      "max_tokens": 2000,
+      "jetons_entree_estimes": 2365
+    },
+    "t5-sceptique-test": {
+      "modele": "claude-sonnet-5-5",
+      "effort": "low",
+      "max_tokens": 2000,
+      "jetons_entree_estimes": 2283
+    }
+  }
+}

@@ -1,0 +1,16 @@
+date,lot,custom_id,modele,effort,max_tokens,jetons_entree,jetons_sortie,dont_reflexion,cout_usd,stop_reason,statut
+2026-12-07,msgbatch_0181LzvDC1qmfEKP2ozNAqVe,t3-par-l-absurde-test,claude-sonnet-5-5,low,2000,2327,2000,1918,0.0123,max_tokens,succeeded
+2026-12-07,msgbatch_0181LzvDC1qmfEKP2ozNAqVe,t2-familles-polynomiales-test,claude-sonnet-5-5,low,2000,2322,2000,1037,0.0123,max_tokens,succeeded
+2026-12-07,msgbatch_0181LzvDC1qmfEKP2ozNAqVe,t5-sceptique-test,claude-sonnet-5-5,low,2000,2283,2000,2000,0.0123,max_tokens,succeeded
+2026-12-07,msgbatch_0181LzvDC1qmfEKP2ozNAqVe,t1-tiers-lisse-test,claude-sonnet-5-5,low,2000,2363,2000,2000,0.0124,max_tokens,succeeded
+2026-12-07,msgbatch_0181LzvDC1qmfEKP2ozNAqVe,t4-entree-minimale-test,claude-sonnet-5-5,low,2000,2365,2000,1875,0.0124,max_tokens,succeeded
+2026-12-07,msgbatch_01C3vaTtgmPbsiJrzkG4UKHh,t4-entree-minimale,claude-fable-5-2,high,64000,2365,64000,63998,1.2895,max_tokens,succeeded
+2026-12-07,msgbatch_01C3vaTtgmPbsiJrzkG4UKHh,t5-sceptique,claude-fable-5-2,high,64000,2283,64000,64000,1.2891,max_tokens,succeeded
+2026-12-07,msgbatch_01C3vaTtgmPbsiJrzkG4UKHh,t3-par-l-absurde,claude-fable-5-2,high,64000,2327,64000,64000,1.2893,max_tokens,succeeded
+2026-12-07,msgbatch_01C3vaTtgmPbsiJrzkG4UKHh,t1-tiers-lisse,claude-fable-5-2,high,64000,2363,64000,64000,1.2895,max_tokens,succeeded
+2026-12-07,msgbatch_01C3vaTtgmPbsiJrzkG4UKHh,t2-familles-polynomiales,claude-fable-5-2,high,64000,2322,64000,64000,1.2893,max_tokens,succeeded
+2026-12-07,msgbatch_01WVAqFMQ3z7Etdihiz7tfe1,t3-par-l-absurde,claude-fable-5-2,high,128000,2327,128000,128000,2.5693,max_tokens,succeeded
+2026-12-07,msgbatch_01WVAqFMQ3z7Etdihiz7tfe1,t5-sceptique,claude-fable-5-2,high,128000,2283,94021,89138,1.8896,end_turn,succeeded
+2026-12-07,msgbatch_01WVAqFMQ3z7Etdihiz7tfe1,t4-entree-minimale,claude-fable-5-2,high,128000,2365,68252,63968,1.3745,end_turn,succeeded
+2026-12-07,msgbatch_01WVAqFMQ3z7Etdihiz7tfe1,t2-familles-polynomiales,claude-fable-5-2,high,128000,2322,106202,101352,2.1333,end_turn,succeeded
+2026-12-07,msgbatch_01WVAqFMQ3z7Etdihiz7tfe1,t1-tiers-lisse,claude-fable-5-2,high,128000,2363,97887,93498,1.9672,end_turn,succeeded
