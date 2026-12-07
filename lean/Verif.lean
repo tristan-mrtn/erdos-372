@@ -33,3 +33,11 @@ pas un axiome : elle n'apparaît donc pas dans cette liste.
 -- Piste B, étape 2a : premier théorème de Mertens (majoration et minoration)
 #print axioms Erdos372Projet.mertens_maj
 #print axioms Erdos372Projet.mertens_min_pred
+
+-- Piste B, étape 2b : caractère χ₈, sommation par parties, L(N) ≥ 1/3
+#print axioms Erdos372Projet.chi_mul
+#print axioms Erdos372Projet.abs_sum_Ioc_chi_le
+#print axioms Erdos372Projet.abel_ineq
+#print axioms Erdos372Projet.abs_Lchi_sub_le
+#print axioms Erdos372Projet.Lchi_ge
+#print axioms Erdos372Projet.abs_sum_chi_log_le
