@@ -1,0 +1,21 @@
+{
+  "lot": "msgbatch_01LyWkzVyEsgo9hcqHDtyc4r",
+  "date": "2026-12-07T21:34:34",
+  "tour": "fable/tours/tour2.json",
+  "test": false,
+  "cout_max_usd": 5.2122,
+  "requetes": {
+    "t2-critique": {
+      "modele": "claude-fable-5-2",
+      "effort": "high",
+      "max_tokens": 128000,
+      "jetons_entree_estimes": 11459
+    },
+    "t2-plan-lean": {
+      "modele": "claude-fable-5-2",
+      "effort": "high",
+      "max_tokens": 128000,
+      "jetons_entree_estimes": 11595
+    }
+  }
+}
