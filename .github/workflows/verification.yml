@@ -1,0 +1,31 @@
+name: Vérification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lean:
+    name: Lean (lake build + axiomes)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: lean
+          use-mathlib-cache: true
+      - name: Aucun sorry ni axiome ajouté dans les théorèmes déclarés terminés
+        working-directory: lean
+        run: bash ../scripts/verif_axiomes.sh
+
+  numerique:
+    name: Vérifications numériques
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install sympy
+      - run: python3 scripts/verifie_kim.py
