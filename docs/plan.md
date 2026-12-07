@@ -17,8 +17,12 @@ Hypothèse nommée `HypMaynard`, conséquence du théorème de Maynard sur les f
 1. ~~Dossier~~ : `fable/dossier.md` (#7).
 2. ~~Exploration numérique~~ : `scripts/explore_familles.py`, résultats dans `fable/donnees/` (#7). Motif présent pour 16,4 % des n ≤ 2·10^6, 1,6 % dans la famille (m² − 1, m², m² + 1) (attribuée à tort à Balog jusqu'à #11 ; sa famille est n = m² − 2), et pour la plupart des K dans les familles p^K − 2.
 3. ~~Tour 1 Fable~~ (#10) : 4 réponses sur 5, qui proposent la même preuve élémentaire dans la famille de Balog n = x² − 2 (Tchebychev, Mertens mod 8, pics de P non voisins). Affirmations exactes vérifiées numériquement jusqu'à 10⁶ (`scripts/verifie_m2_moins_2.py`, #11).
-4. **Reste :** faire relire la preuve par un humain ; lire Balog (2001) pour savoir si elle est déjà connue sans crible ; évaluer sa formalisation en Lean.
-5. Toute idée prometteuse est d'abord testée numériquement, puis rédigée, puis formalisée.
+4. **Reste :** faire relire la preuve par un humain ; lire Balog (2001) pour savoir si elle est déjà connue sans crible.
+5. Formalisation Lean (objectif : `erdos_372` sans hypothèse, donc la piste C, et la fiche JSP-000307 du prix Justin Sun, qui n'a pas de preuve Lean) :
+   - étape 1 (#12) : cœur combinatoire et réduction `HypDensite ⇒ erdos_372` (`lean/Erdos372/PisteB.lean`) ;
+   - étape 2 : Mertens pour les premiers ≡ ±1 (mod 8) (absent de Mathlib ; Mathlib v4.33.1 fournit déjà les bornes de Tchebychev θ, ψ, la loi complémentaire pour 2, Legendre, Stirling, la sommation d'Abel) ;
+   - étape 3 : `HypDensite` (argument de Tchebychev sur ∏(x² − 2), puis cofacteurs ou second moment).
+6. Toute idée prometteuse est d'abord testée numériquement, puis rédigée, puis formalisée.
 
 ## Piste C : contribution
 Si une preuve inconditionnelle existe en Lean : PR vers google-deepmind/formal-conjectures (retirer le `sorry` de `erdos_372`).
