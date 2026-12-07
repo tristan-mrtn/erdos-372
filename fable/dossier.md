@@ -11,7 +11,7 @@ Let P(n) denote the largest prime factor of n, with P(1) = 1. Prove that there a
 ## What is known
 
 - **Erdős and Pomerance (1978)**, *On the largest prime factors of n and n+1*, Aequationes Math. 17. They showed that the three other patterns of (P(n), P(n+1), P(n+2)) occur infinitely often, with elementary arguments. For the increasing pattern they take n + 1 = p^(2^m) with p prime and m the least k such that P(p^(2^k) + 1) > p. They could not do the decreasing pattern and wrote that perhaps they were overlooking a simple proof.
-- **Balog (2001)** proved the decreasing pattern, with at least c·√x solutions up to x, using sieve methods; his solutions have the form (n, n+1, n+2) = (m² − 1, m², m² + 1).
+- **Balog (2001)** proved the decreasing pattern, with at least c·√x solutions up to x, using sieve methods; his solutions have the form n = m² − 2, i.e. (n, n+1, n+2) = (m² − 2, m² − 1, m²) (as stated by Tao and Teräväinen, 2019).
 - **Kim (2020)**, *Two remarks on the largest prime factors of n and n+1*, J. Integer Sequences 23: a half-page proof using the Maynard–Tao theorem (at least two primes among the values of an admissible set of linear forms). We have formalized Kim's argument in Lean 4 / Mathlib, conditionally on that theorem.
 - **Tao and Teräväinen (2019)**, *Value patterns of multiplicative functions and related sequences*, arXiv:1904.05096: related results on patterns of P.
 
@@ -32,7 +32,7 @@ and A > B > T. For u = d = K = 1 this is just n = 6r + 1, n + 1 = 2(3r + 1), n +
 ## Numerical data (computed by us, script `scripts/explore_familles.py`)
 
 - Among 2 ≤ n ≤ 2·10^6, the pattern P(n) > P(n+1) > P(n+2) holds for 16.4 % of n (the four sign patterns have frequencies 0.164, 0.336, 0.336, 0.164).
-- In Balog's family (m² − 1, m², m² + 1), m ≤ 10^5: the pattern holds for 1.6 % of m.
+- In the family (m² − 1, m², m² + 1) (not Balog's), m ≤ 10^5: the pattern holds for 1.6 % of m.
 - In the families (p^K − 2, p^K − 1, p^K) the pattern holds iff P(p^K − 2) > P(p^K − 1) > p. For K ≤ 45 it holds for:
   - p = 2: K = 4, 6, 8, 10, 12, 14, 18, 20, 24, 28, 30, 32, 34, 35, 36, 38, 39, 40, 42, 44;
   - p = 3: all K in [4, 45] except 7, 11, 13, 26, 29, 43;

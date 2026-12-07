@@ -15,9 +15,10 @@ Hypothèse nommée `HypMaynard`, conséquence du théorème de Maynard sur les f
 
 ## Piste B : preuve élémentaire (ambitieux)
 1. ~~Dossier~~ : `fable/dossier.md` (#7).
-2. ~~Exploration numérique~~ : `scripts/explore_familles.py`, résultats dans `fable/donnees/` (#7). Motif présent pour 16,4 % des n ≤ 2·10^6, 1,6 % dans la famille de Balog, et pour la plupart des K dans les familles p^K − 2.
-3. Tentatives Fable en lot : tour 1 (`fable/tours/tour1.json`, 5 angles). Premier lancement à 64 000 jetons : aucune réponse écrite, tout est parti en réflexion (voir `docs/journal.md`). Relance à 128 000 jetons (maximum de Fable 5.2, coût maximal environ 12,90 $), **à lancer par Tristan** (`fable/README.md`). Puis développement de la meilleure piste et critique dans un contexte neuf.
-4. Toute idée prometteuse est d'abord testée numériquement, puis rédigée, puis formalisée.
+2. ~~Exploration numérique~~ : `scripts/explore_familles.py`, résultats dans `fable/donnees/` (#7). Motif présent pour 16,4 % des n ≤ 2·10^6, 1,6 % dans la famille (m² − 1, m², m² + 1) (attribuée à tort à Balog jusqu'à #11 ; sa famille est n = m² − 2), et pour la plupart des K dans les familles p^K − 2.
+3. ~~Tour 1 Fable~~ (#10) : 4 réponses sur 5, qui proposent la même preuve élémentaire dans la famille de Balog n = x² − 2 (Tchebychev, Mertens mod 8, pics de P non voisins). Affirmations exactes vérifiées numériquement jusqu'à 10⁶ (`scripts/verifie_m2_moins_2.py`, #11).
+4. **Reste :** faire relire la preuve par un humain ; lire Balog (2001) pour savoir si elle est déjà connue sans crible ; évaluer sa formalisation en Lean.
+5. Toute idée prometteuse est d'abord testée numériquement, puis rédigée, puis formalisée.
 
 ## Piste C : contribution
 Si une preuve inconditionnelle existe en Lean : PR vers google-deepmind/formal-conjectures (retirer le `sorry` de `erdos_372`).
