@@ -1,0 +1,48 @@
+# Erdős #372 : P(n) > P(n+1) > P(n+2) une infinité de fois
+
+P(n) désigne le plus grand facteur premier de n. Erdős et Pomerance (1978) ont demandé s'il existe une infinité de n avec P(n) > P(n+1) > P(n+2), en ajoutant qu'ils passaient peut-être à côté d'une preuve simple. Balog (2001) a répondu oui, avec des méthodes de crible.
+
+Énoncé Lean (formal-conjectures, `FormalConjectures/ErdosProblems/372.lean`, marqué `research solved` mais encore en `sorry`) :
+
+```lean
+theorem erdos_372 :
+    {n : ℕ | Nat.maxPrimeFac n > Nat.maxPrimeFac (n + 1) ∧
+      Nat.maxPrimeFac (n + 1) > Nat.maxPrimeFac (n + 2)}.Infinite
+```
+
+## Objectifs
+
+| Piste | But | Statut |
+|---|---|---|
+| A | Preuve Lean **conditionnelle** : « deux premiers parmi 50 formes linéaires (Maynard, Polymath8b) » ⇒ `erdos_372`, en suivant la preuve de Kim (2020) | à faire |
+| B | Chercher une preuve **élémentaire** (sans crible), la question d'Erdős et Pomerance | exploration |
+| C | Si B aboutit : preuve Lean **inconditionnelle** et PR vers formal-conjectures pour retirer le `sorry` | plus tard |
+
+Voir `docs/plan.md` pour le détail des étapes et `docs/etat-de-l-art.md` pour la bibliographie.
+
+## Organisation
+
+- `main` reste toujours propre : tout passe par une branche et une pull request.
+- Une issue par tâche, liée à sa PR.
+- Toute preuve Lean est vérifiée par `lake build` et `#print axioms` (seulement `propext`, `Classical.choice`, `Quot.sound`, plus les hypothèses nommées pour la piste A).
+- Les commits sont au nom de Tristan Martin uniquement ; le rôle de l'IA est crédité dans les preuves et la documentation (voir ci-dessous).
+
+## Usage de l'IA
+
+Ce projet est mené avec l'aide de Claude (Anthropic) : recherche bibliographique, vérifications numériques, rédaction et formalisation Lean. Chaque fichier de preuve indique en en-tête la part de l'IA, et chaque PR la précise dans sa description.
+
+## Arborescence
+
+```
+docs/      état de l'art, plan, notes de recherche
+lean/      projet Lean (dépend de formal-conjectures, commit épinglé)
+scripts/   vérifications numériques
+fable/     dossiers et scripts pour les requêtes Fable (batch)
+```
+
+## Vérifier
+
+```sh
+python3 scripts/verifie_kim.py     # nécessite sympy
+cd lean && lake exe cache get && lake build
+```
