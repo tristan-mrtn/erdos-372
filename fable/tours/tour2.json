@@ -1,0 +1,19 @@
+{
+  "nom": "tour2",
+  "description": "Tour 2 : critique à froid de la preuve élémentaire du tour 1 (famille x² − 2) et plan de formalisation en Lean de la partie analytique (HypDensite). Dossier : fable/dossier-tour2.md.",
+  "dossier": "dossier-tour2.md",
+  "effort": "high",
+  "max_tokens": 128000,
+  "angles": [
+    {
+      "id": "t2-critique",
+      "titre": "Critique à froid",
+      "consigne": "Angle: cold critique. You have not seen Write-ups A and B before and must not trust them. Check the proof of the density statement in Write-up A, then the variant in Write-up B, step by step: every inequality, every constant and the order in which constants are chosen, every O(·) and o(·) term (are they uniform where they need to be?), the root counts, the use of each external result (in particular Mertens' theorem for primes ≡ ±1 (mod 8): is the exact constant 1/2 needed, and is the cited elementary proof complete?). Your goal is to find an error or a gap, not to confirm. For each step give a verdict (correct / gap / error) with a precise justification. If you find a gap, say whether and how it can be repaired. If you find none, write the cleanest complete proof of the density statement, with explicit constants where that is cheap, organised as a short list of lemmas that could each be formalized separately. Also say whether you know this argument from the literature (Balog 2001 or elsewhere), and how sure you are. Write your answer before your output budget runs out: your total output, thinking included, is capped at 128,000 tokens, so keep the written answer under 6,000 words."
+    },
+    {
+      "id": "t2-plan-lean",
+      "titre": "Plan de formalisation Lean",
+      "consigne": "Angle: Lean 4 formalization plan for HypDensite. Our Lean project already proves that HypDensite implies erdos_372 (see the dossier). Write a plan to prove HypDensite in Lean 4 with Mathlib v4.33.1. (1) Choose the variant that is cheaper to formalize (cofactors and CRT as in Write-up A, or the second moment as in Write-up B, or a simpler one if you see it) and justify the choice. (2) List the lemmas in dependency order, each with an exact Lean 4 statement in Lean syntax, preferring explicit statements of the form 'there exists C such that for all x ≥ 2, ...' over asymptotic notation. (3) Give the elementary proof of Mertens' theorem for the primes ≡ ±1 (mod 8) in a form adapted to Lean: which Mathlib results it starts from (Legendre's formula, Stirling's bound, Chebyshev's bounds, Abel summation, Dirichlet characters), and every finite-sum manipulation spelled out. (4) For each lemma, a proof sketch naming the Mathlib declarations used; when you are not sure that a declaration exists or of its exact name, say so instead of guessing. (5) Lean code for as many lemmas as you can write carefully, each block marked as not compiled. (6) An estimate of the size of each part (lines of Lean) and the main risks. Write your answer before your output budget runs out: your total output, thinking included, is capped at 128,000 tokens, so keep the written answer under 8,000 words."
+    }
+  ]
+}
