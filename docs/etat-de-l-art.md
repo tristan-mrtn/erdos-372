@@ -19,10 +19,21 @@
 
 Vérification numérique : `scripts/verifie_kim.py` (k = 4, r < 20 000 : 5005 paires, toutes conformes).
 
-## Hypothèse de la piste A : d'où elle vient (à faire relire)
+## Hypothèse de la piste A : d'où elle vient
+
 `HypMaynard` : il existe k tel que, pour tous entiers 0 < a_1 < … < a_k, une infinité de r rendent premières au moins deux des formes a_i·r + 1.
 
-- Ces formes sont admissibles (r = 0 donne 1 partout) et deux à deux distinctes.
-- Source attendue : le théorème de Maynard pour des formes linéaires a_i·n + b_i admissibles (Maynard, *Dense clusters of primes in subsets*, Compositio Math. 152, 2016), qui donne au moins m premiers dès que k est assez grand en fonction de m. Avec m = 2, on obtient `HypMaynard`.
-- Kim cite plutôt Polymath8b (k = 50). Cette version précise impliquerait aussi `HypMaynard`, mais nous n'en avons pas besoin.
-- **À vérifier par un humain** : le numéro exact du théorème et ses conditions (taille des coefficients, admissibilité), pour s'assurer qu'il couvre bien des pentes a_i distinctes.
+### Source retenue : Maynard (2016), théorème 3.1
+J. Maynard, *Dense clusters of primes in subsets*, Compositio Math. 152 (2016), 1517-1554 ; arXiv:1405.2593 (v2, 16 déc. 2014). Lu le 7 déc. 2026 (version arXiv).
+
+- **Cadre** (introduction) : un ensemble L = {L_1, …, L_k} de fonctions linéaires **distinctes** L_i(n) = a_i·n + b_i à coefficients entiers positifs ; L est *admissible* si, pour tout premier p, il existe n_p tel que p ne divise pas le produit des L_i(n_p). **Les pentes a_i peuvent être différentes.**
+- **Théorème 3.1** (section 3), en substance : soient α > 0 et 0 < θ < 1, A un ensemble d'entiers, P un ensemble de premiers, L admissible de taille k, avec 1 ≤ a_i, b_i ≤ x^α, k ≤ (log x)^α et 1 ≤ B ≤ x^α. Il existe une constante C = C(α, θ) telle que, si k ≥ C, si l'hypothèse 1 (bonne répartition de A et des premiers de L(A) dans les progressions arithmétiques de module ≤ x^θ) est vérifiée, et si une condition de densité est vraie avec un paramètre δ > (log k)^(−1), alors le nombre de n ∈ A(x) tels qu'au moins C^(−1)·δ·log k des L_i(n) sont dans P est ≫ #A(x) / ((log x)^k·exp(Ck)).
+
+### Déduction de `HypMaynard` (à faire valider par un humain compétent)
+1. Prendre A = tous les entiers, P = tous les premiers, B = 1, α = 1, θ = 1/3.
+2. Les conditions (i) et (iii) de l'hypothèse 1 sont immédiates pour A = tous les entiers. La condition (ii) porte sur les premiers ≡ b (mod a) ; pour des a_i fixés, elle découle du théorème de Bombieri-Vinogradov. **C'est l'étape à faire vérifier.**
+3. Pour L(n) = a·n + 1 avec a fixé, le théorème des nombres premiers dans les progressions donne une condition de densité avec δ = 1/2 pour x assez grand, quelles que soient les formes.
+4. Choisir k_0 ≥ C avec C^(−1)·(1/2)·log k_0 ≥ 2 (donc δ > (log k_0)^(−1)). Ce k_0 ne dépend que de C, pas des a_i. Pour tous 0 < a_1 < … < a_{k_0}, les formes a_i·r + 1 sont distinctes, à coefficients positifs et admissibles (r = 0 donne 1 partout). Quand x → ∞, toutes les conditions de taille sont vérifiées et la borne inférieure tend vers l'infini : une infinité de r ont au moins deux formes premières.
+
+### Pourquoi pas k = 50 (Polymath8b, cité par Kim)
+D.H.J. Polymath, *Variants of the Selberg sieve, and bounded intervals containing many primes*, arXiv:1407.4897. DHL[50,2] y est démontré sans condition, mais pour des translatés n + h_i, c'est-à-dire des formes de **même pente**. Nous n'avons pas trouvé dans la version arXiv v4 la remarque qui l'étendrait à des pentes différentes, comme le fait Kim. D'où le choix de « il existe k » (#4), qui ne dépend pas de ce point.

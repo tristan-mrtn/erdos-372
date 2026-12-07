@@ -11,7 +11,7 @@ Hypothèse nommée `HypMaynard`, conséquence du théorème de Maynard sur les f
 2. ~~Lemme 6 en Lean (construction par récurrence, propriété de divisibilité).~~ Fait (#3).
 3. ~~Lemme 8 en Lean (identités, inégalités pour r grand).~~ Fait (#4).
 4. ~~Assemblage : hypothèse ⇒ `erdos_372`.~~ Fait (#4) : `erdos_372_of_maynard`, et `erdos_372_of_maynard_enonce_officiel` vérifie que l'énoncé est exactement celui de formal-conjectures.
-5. Contrôle : `#print axioms` fait (axiomes standard uniquement). **Reste : relecture humaine de l'hypothèse**, qui doit découler d'un théorème publié (voir `docs/etat-de-l-art.md`).
+5. Contrôle : `#print axioms` fait (axiomes standard uniquement). Source de l'hypothèse identifiée : Maynard (2016), théorème 3.1, qui autorise des pentes différentes (#5). **Reste : faire valider par un humain compétent l'étape Bombieri-Vinogradov de la déduction** (voir `docs/etat-de-l-art.md`).
 
 ## Piste B : preuve élémentaire (ambitieux)
 1. Dossier : énoncé, constructions connues (Erdős-Pomerance pour le motif croissant, Balog n = m² − 2, Kim), ce qui échoue et pourquoi.
