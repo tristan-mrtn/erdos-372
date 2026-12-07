@@ -29,7 +29,13 @@ Voir `docs/plan.md` pour le détail des étapes et `docs/etat-de-l-art.md` pour 
 
 ## Usage de l'IA
 
-Ce projet est mené avec l'aide de Claude (Anthropic) : recherche bibliographique, vérifications numériques, rédaction et formalisation Lean. Chaque fichier de preuve indique en en-tête la part de l'IA, et chaque PR la précise dans sa description.
+Ce projet est mené avec l'aide de modèles Claude (Anthropic). En résumé :
+
+- **Claude Opus 5.5** (`claude-opus-5-5`) dans claude.ai, pour le pilotage, la bibliographie, les scripts et le Lean. L'effort y est réglé automatiquement par l'application, donc tout ce qui en sort est revérifié par Lean ou par un script.
+- **Claude Fable 5.2** (`claude-fable-5-2`) via l'API (Message Batches), pour les tentatives de preuve de la piste B, avec un effort fixé dans chaque requête : `high` pour explorer, `xhigh` pour développer et critiquer.
+- **Claude Code** (facultatif), avec modèle et effort fixés au lancement (`--model`, `--effort`).
+
+Le détail, les règles et le registre de chaque contribution sont dans [`docs/usage-ia.md`](docs/usage-ia.md). Chaque fichier de preuve et chaque PR indiquent le modèle, l'effort et le rôle de l'IA.
 
 ## Arborescence
 
