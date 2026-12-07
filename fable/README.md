@@ -8,7 +8,7 @@ Ce dossier prépare les tentatives de preuve élémentaire confiées à Claude F
 - `lot.py` : envoi en lot (Message Batches, moitié prix) avec plafond de dépense, suivi, récupération et journal des coûts.
 - `test_lot.py` : tests hors ligne du script (aucun appel réseau).
 - `donnees/` : sorties des scripts d'exploration citées dans le dossier.
-- Créés à l'usage : `lots/` (métadonnées de chaque lot), `resultats/<lot>/` (une réponse par angle), `journal.csv` (jetons et coût réel de chaque requête).
+- Créés à l'usage : `lots/` (métadonnées de chaque lot), `resultats/<lot>/` (un fichier par angle : la réponse, puis le résumé de réflexion renvoyé par l'API), `journal.csv` (jetons et coût réel de chaque requête).
 
 ## Procédure
 ```sh
@@ -21,13 +21,21 @@ python3 fable/lot.py estimer --tour fable/tours/tour1.json
 # 1. Test du circuit avec Sonnet 5.5 (effort low, 2000 jetons) : quelques centimes
 python3 fable/lot.py lancer --tour fable/tours/tour1.json --test
 python3 fable/lot.py statut --lot <identifiant>
-python3 fable/lot.py recuperer --lot <identifiant>
+python3 fable/lot.py recuperer --lot <identifiant>   # relançable sans doublon
 
 # 2. Le vrai tour 1 avec Fable 5.2 (coût maximal affiché avant confirmation, environ 6,50 $)
 python3 fable/lot.py lancer --tour fable/tours/tour1.json --budget 8
 ```
 
 Le script refuse de lancer si le coût maximal dépasse `--budget` (10 $ par défaut) et demande de taper « oui ». Le coût maximal suppose que chaque réponse atteint `max_tokens` : le coût réel, noté dans `journal.csv`, est en général plus bas.
+
+Le lot de test (Sonnet 5.5, 2000 jetons) vérifie seulement le circuit : une réponse absente ou coupée y est normale et ne dit rien de ce que donnera Fable. `recuperer` le rappelle à la fin.
+
+## Lire les résultats
+- Chaque fichier `resultats/<lot>/<angle>.md` contient un en-tête (modèle, effort, jetons, coût, raison de fin), la réponse, puis la réflexion renvoyée par l'API.
+- Cette réflexion est un **résumé produit par l'API, pas la réflexion complète, et rien n'y est vérifié** : ne rien en citer sans l'avoir testé (`scripts/`). Les requêtes la demandent explicitement (`thinking.display = "summarized"`) ; sans ce réglage, Fable 5.2 renvoie des blocs de réflexion vides et la réflexion n'est pas récupérable après coup. C'est le cas du tour 1, lancé avant ce réglage.
+- Une requête **sans réponse écrite** (`max_tokens` atteint pendant la réflexion, ou requête en erreur) est marquée « AUCUNE RÉPONSE ÉCRITE » en tête de son fichier et signalée dans la console.
+- `recuperer` peut être relancé : les fichiers sont réécrits et les lignes du lot dans `journal.csv` sont remplacées, sans doublon (un doublon laissé par une version antérieure du script est aussi retiré).
 
 ## Après un tour
 1. Committer `lots/`, `resultats/` et `journal.csv` sur une branche, ouvrir une PR (traçabilité).
