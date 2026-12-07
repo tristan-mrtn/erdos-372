@@ -7,3 +7,4 @@
 - Toute affirmation mathématique non triviale est testée numériquement (`scripts/`) avant d'être formalisée.
 - Ne jamais lancer de requête Fable payante : préparer le dossier, Tristan lance le script.
 - Commits : auteur Tristan Martin <tristan.mrtn.pro@gmail.com>, sans ligne Co-Authored-By. Le rôle de Claude se crédite dans l'en-tête des fichiers de preuve, le README et la description des PR.
+- Après chaque contribution, ajouter une ligne au registre de `docs/usage-ia.md` (date, PR, outil, modèle exact, effort, rôle, vérification) et reprendre ces informations dans la description de la PR.

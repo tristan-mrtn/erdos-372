@@ -5,7 +5,8 @@ import FormalConjectures.ErdosProblems.«372»
 
 Squelette : les `sorry` ci-dessous sont les tâches de la piste A (voir `docs/plan.md`).
 
-Usage de l'IA : énoncé de l'hypothèse et squelette rédigés avec Claude (Anthropic), relus par Tristan Martin.
+Usage de l'IA : énoncé de l'hypothèse et squelette rédigés par Claude Opus 5.5 (`claude-opus-5-5`,
+claude.ai, effort réglé par l'application), relus par Tristan Martin. Voir `docs/usage-ia.md`.
 -/
 
 namespace Erdos372Projet
