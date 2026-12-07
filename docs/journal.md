@@ -8,3 +8,4 @@
 - Lemme 8 prouvé en Lean (`Lemme8.lean`) : avec d = y − x, x = d·u et M = (u+2)·K, on a n = u·q, n + 1 = (u+1)·p et n + 2 = (u+2)·t, puis on conclut avec `maxPrimeFac_mul` et `maxPrimeFac_le`. Testé avant : 497 cas avec exactement les définitions Lean (M en produit, soustraction et division de ℕ), tous conformes.
 - Assemblage fait (`Conditional.lean`) : **piste A terminée**, sans `sorry`, axiomes standard uniquement. Hypothèse affaiblie de « k = 50 » à « il existe k » (signalé dans #4).
 - Prochaine étape : faire relire l'hypothèse ; préparer le dossier Fable de la piste B (preuve élémentaire).
+- Lecture de Maynard (2016) : le théorème 3.1 traite des formes linéaires a_i·n + b_i distinctes, à pentes différentes, ce qui couvre `HypMaynard` (déduction rédigée, étape Bombieri-Vinogradov à faire valider). Dans Polymath8b (arXiv v4), DHL[50,2] porte sur des translatés n + h_i ; la remarque citée par Kim pour les pentes différentes n'a pas été trouvée.

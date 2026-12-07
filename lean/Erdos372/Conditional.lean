@@ -25,7 +25,8 @@ open Nat
 il existe `k` tel que, pour tous entiers `0 < a_1 < … < a_k`, une infinité de `r` rendent
 premières au moins deux des formes `a_i * r + 1`.
 Ces formes sont admissibles : `r = 0` donne `1` partout, donc aucun premier ne divise toujours
-leur produit. **Référence exacte à faire relire** (voir `docs/etat-de-l-art.md`). -/
+leur produit. Source : Maynard, *Dense clusters of primes in subsets* (2016), théorème 3.1,
+qui autorise des pentes différentes ; déduction détaillée dans `docs/etat-de-l-art.md`. -/
 def HypMaynard : Prop :=
   ∃ k : ℕ, ∀ a : Fin k → ℕ, StrictMono a → (∀ i, 0 < a i) →
     {r : ℕ | ∃ i j, i ≠ j ∧ (a i * r + 1).Prime ∧ (a j * r + 1).Prime}.Infinite
