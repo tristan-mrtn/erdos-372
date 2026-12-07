@@ -73,3 +73,10 @@ pas un axiome : elle n'apparaît donc pas dans cette liste.
 #print axioms Erdos372Projet.sum_sm_le
 #print axioms Erdos372Projet.sum_log_ge
 #print axioms Erdos372Projet.etoile
+
+-- Piste B, étape 3d : blocs de premiers q ≡ ±1 (mod 8) (à la place du lemme 11 de la critique)
+#print axioms Erdos372Projet.sum_vonMangoldt_div_ge
+#print axioms Erdos372Projet.sum_bloc_ge
+#print axioms Erdos372Projet.sum_bloc_le
+#print axioms Erdos372Projet.bloc_ge
+#print axioms Erdos372Projet.exists_ensemble
