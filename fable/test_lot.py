@@ -69,7 +69,7 @@ class FauxClient:
 
 
 def args(**kw):
-    base = {"tour": str(TOUR), "test": False, "budget": 10.0, "lot": "msgbatch_test"}
+    base = {"tour": str(TOUR), "test": False, "budget": 14.0, "lot": "msgbatch_test"}
     base.update(kw)
     return argparse.Namespace(**base)
 
@@ -96,14 +96,14 @@ def main():
     lot.LOTS, lot.RESULTATS, lot.JOURNAL = tmp / "lots", tmp / "resultats", tmp / "journal.csv"
     oui = lambda _: "oui"  # noqa: E731
 
-    # 1. Requêtes : 5 angles, Fable, effort high, 64000 jetons, résumé de réflexion demandé ;
-    #    identifiants valides.
+    # 1. Requêtes : 5 angles, Fable, effort high, 128000 jetons (maximum de Fable 5.2),
+    #    résumé de réflexion demandé ; identifiants valides.
     resume = {"type": "adaptive", "display": "summarized"}
     reqs = lot.construire_requetes(lot.charger_tour(TOUR), "DOSSIER")
     assert len(reqs) == 5
     assert all(r["params"]["model"] == "claude-fable-5-2" for r in reqs)
     assert all(r["params"]["output_config"] == {"effort": "high"} for r in reqs)
-    assert all(r["params"]["max_tokens"] == 64000 for r in reqs)
+    assert all(r["params"]["max_tokens"] == 128000 for r in reqs)
     assert all(r["params"]["thinking"] == resume for r in reqs)
     import re
     assert all(re.fullmatch(r"[a-zA-Z0-9_-]{1,64}", r["custom_id"]) for r in reqs)
@@ -113,18 +113,21 @@ def main():
     assert all(r["params"]["model"] == "claude-sonnet-5-5" and r["params"]["max_tokens"] == 2000 for r in t)
     assert all(r["params"]["thinking"] == resume for r in t)
 
-    # 3. Coûts : 5000 jetons d'entrée et 64000 de sortie en lot Fable = 0.02 + 1.28 = 1.30 $.
+    # 3. Coûts : 5000 jetons d'entrée et 64000 de sortie en lot Fable = 0.02 + 1.28 = 1.30 $ ;
+    #    tour 1 à 128000 jetons : 5 × (0.02 + 2.56) = 12.90 $.
     assert abs(lot.cout("claude-fable-5-2", 5000, 64000) - 1.30) < 1e-9
     _, total = lot.tableau_couts(reqs, [5000] * 5)
-    assert abs(total - 6.50) < 1e-9
+    assert abs(total - 12.90) < 1e-9
 
-    # 4. Plafond : refus si budget trop bas, rien n'est envoyé.
+    # 4. Plafond : refus si budget trop bas, y compris le plafond par défaut (10 $) pour le
+    #    tour 1 à 128000 jetons ; rien n'est envoyé.
     c = FauxClient()
-    try:
-        lot.cmd_lancer(args(budget=5.0), client=c, confirmer=oui)
-        raise AssertionError("aurait dû refuser")
-    except SystemExit:
-        assert c.envoye is None
+    for budget in (5.0, 10.0):
+        try:
+            lot.cmd_lancer(args(budget=budget), client=c, confirmer=oui)
+            raise AssertionError("aurait dû refuser")
+        except SystemExit:
+            assert c.envoye is None
 
     # 5. Sans « oui », rien n'est envoyé.
     try:
