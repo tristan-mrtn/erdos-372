@@ -51,4 +51,7 @@ fable/     dossiers et scripts pour les requêtes Fable (batch)
 ```sh
 python3 scripts/verifie_kim.py     # nécessite sympy
 cd lean && lake exe cache get && lake build
+bash ../scripts/verif_axiomes.sh   # depuis lean/ : axiomes des théorèmes terminés
 ```
+
+La CI GitHub (`.github/workflows/verification.yml`) refait ces trois vérifications sur chaque PR. Les théorèmes déclarés terminés sont listés dans `lean/Verif.lean` : la CI échoue si l'un d'eux utilise `sorry` ou un axiome autre que `propext`, `Classical.choice` et `Quot.sound`.
