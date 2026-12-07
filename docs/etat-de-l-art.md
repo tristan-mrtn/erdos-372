@@ -18,3 +18,11 @@
 4. **Maynard-Tao** : une infinité de r avec deux formes premières, d'où une infinité de n.
 
 Vérification numérique : `scripts/verifie_kim.py` (k = 4, r < 20 000 : 5005 paires, toutes conformes).
+
+## Hypothèse de la piste A : d'où elle vient (à faire relire)
+`HypMaynard` : il existe k tel que, pour tous entiers 0 < a_1 < … < a_k, une infinité de r rendent premières au moins deux des formes a_i·r + 1.
+
+- Ces formes sont admissibles (r = 0 donne 1 partout) et deux à deux distinctes.
+- Source attendue : le théorème de Maynard pour des formes linéaires a_i·n + b_i admissibles (Maynard, *Dense clusters of primes in subsets*, Compositio Math. 152, 2016), qui donne au moins m premiers dès que k est assez grand en fonction de m. Avec m = 2, on obtient `HypMaynard`.
+- Kim cite plutôt Polymath8b (k = 50). Cette version précise impliquerait aussi `HypMaynard`, mais nous n'en avons pas besoin.
+- **À vérifier par un humain** : le numéro exact du théorème et ses conditions (taille des coefficients, admissibilité), pour s'assurer qu'il couvre bien des pentes a_i distinctes.

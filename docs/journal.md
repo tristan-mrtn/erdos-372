@@ -5,3 +5,6 @@
 - Vérification numérique de la construction de Kim : 5005 paires conformes (k = 4).
 - Projet Lean compilé localement (Lean 4.33.1, formal-conjectures 599cfdf, Mathlib v4.33.1). Ajout d'une CI et d'un contrôle automatique des axiomes.
 - Lemme 6 de Kim prouvé en Lean (`lean/Erdos372/Lemme6.lean`), sans `sorry`, axiomes standard uniquement. Construction : itérer `s ↦ {P} ∪ {a + P}` depuis `∅`. Prochaine étape : lemme 8 (identités et inégalités pour r grand).
+- Lemme 8 prouvé en Lean (`Lemme8.lean`) : avec d = y − x, x = d·u et M = (u+2)·K, on a n = u·q, n + 1 = (u+1)·p et n + 2 = (u+2)·t, puis on conclut avec `maxPrimeFac_mul` et `maxPrimeFac_le`. Testé avant : 497 cas avec exactement les définitions Lean (M en produit, soustraction et division de ℕ), tous conformes.
+- Assemblage fait (`Conditional.lean`) : **piste A terminée**, sans `sorry`, axiomes standard uniquement. Hypothèse affaiblie de « k = 50 » à « il existe k » (signalé dans #4).
+- Prochaine étape : faire relire l'hypothèse ; préparer le dossier Fable de la piste B (preuve élémentaire).
