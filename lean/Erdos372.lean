@@ -1,4 +1,5 @@
 import Erdos372.Conditional
+import Erdos372.Lemme6
 
 /-!
 # Projet Erdős #372

@@ -9,4 +9,5 @@ la CI) échoue sinon. Pour la piste A, l'hypothèse `HypMaynard` est un argument
 pas un axiome : elle n'apparaît donc pas dans cette liste.
 -/
 
--- Aucun théorème terminé pour l'instant.
+-- Lemme 6 de Kim (construction des suites dont les différences divisent les termes)
+#print axioms Erdos372Projet.lemme6
