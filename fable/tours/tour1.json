@@ -1,0 +1,33 @@
+{
+  "nom": "tour1",
+  "description": "Tour 1 : exploration, 5 angles indépendants, effort high.",
+  "effort": "high",
+  "max_tokens": 64000,
+  "angles": [
+    {
+      "id": "t1-tiers-lisse",
+      "titre": "Troisième terme très lisse",
+      "consigne": "Angle: make the third term very smooth. Choose r (or n) so that T (equivalently n + 2) is extremely smooth, for example a perfect power or a product of cyclotomic values, and try to prove that for infinitely many such choices P(A) > P(B) > P(T) (notation of the dossier), or directly P(n) > P(n+1) > P(n+2). Prefer families where A and B also have explicit algebraic factorizations, so that their largest prime factors can be compared, for instance through primitive prime divisors. State exactly which comparison you can prove and which you cannot."
+    },
+    {
+      "id": "t2-familles-polynomiales",
+      "titre": "Familles polynomiales sans crible",
+      "consigne": "Angle: polynomial or exponential families without sieve. Look for families like Balog's (m^2 - 1, m^2, m^2 + 1) where the three numbers factor into pieces of controlled size, and find an elementary argument (no sieve) forcing the decreasing order infinitely often. For example, choose parameters so that one piece cannot have large prime factors, using Pell equations or Størmer-type arguments, while another piece is forced to have a large one."
+    },
+    {
+      "id": "t3-par-l-absurde",
+      "titre": "Raisonnement par l'absurde",
+      "consigne": "Angle: proof by contradiction. Assume that only finitely many n satisfy P(n) > P(n+1) > P(n+2). Derive strong structural consequences for the sequence P(n), P(n+1), P(n+2), ... for large n, and look for a contradiction with an elementary counting argument: Chebyshev-type estimates, the prime factorization of factorials or binomial coefficients, or Erdős–Pomerance style arguments about the other three patterns."
+    },
+    {
+      "id": "t4-entree-minimale",
+      "titre": "Entrée analytique minimale",
+      "consigne": "Angle: minimal analytic input. Kim's proof needs two simultaneous primes (Maynard–Tao). Find the weakest classical result that suffices with a cleverer construction: Dirichlet's theorem alone, Linnik's theorem, Chen's theorem (p + 2 prime or a product of two primes), the Brun–Titchmarsh inequality, or Bombieri–Vinogradov alone. Give the construction and a complete proof. A proof using only Dirichlet's theorem would be especially valuable, since it may be formalizable in Lean / Mathlib."
+    },
+    {
+      "id": "t5-sceptique",
+      "titre": "Analyse des obstacles",
+      "consigne": "Angle: skeptic. Explain as rigorously as possible why the natural elementary approaches fail, and quantify each obstruction (for example: which lower bound on P(f(m)) along a family would be needed, and what is actually known). Then propose the single most promising elementary route, with concrete first lemmas that we could test numerically and formalize."
+    }
+  ]
+}
