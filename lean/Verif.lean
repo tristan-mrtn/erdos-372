@@ -80,3 +80,10 @@ pas un axiome : elle n'apparaît donc pas dans cette liste.
 #print axioms Erdos372Projet.sum_bloc_le
 #print axioms Erdos372Projet.bloc_ge
 #print axioms Erdos372Projet.exists_ensemble
+
+-- Piste B, étape 3e : HypDensite, puis erdos_372 sans hypothèse
+#print axioms Erdos372Projet.hypDensite
+#print axioms Erdos372Projet.erdos_372
+
+-- Même théorème, énoncé avec le type exact de `Erdos372.erdos_372` (formal-conjectures)
+#print axioms Erdos372Projet.erdos_372_enonce_officiel

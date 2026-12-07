@@ -9,6 +9,7 @@ import Erdos372.Racines
 import Erdos372.Crible
 import Erdos372.Tchebychev
 import Erdos372.Blocs
+import Erdos372.Densite
 
 /-!
 # Projet Erdős #372
