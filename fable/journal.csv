@@ -14,3 +14,5 @@ date,lot,custom_id,modele,effort,max_tokens,jetons_entree,jetons_sortie,dont_ref
 2026-12-07,msgbatch_01WVAqFMQ3z7Etdihiz7tfe1,t4-entree-minimale,claude-fable-5-2,high,128000,2365,68252,63968,1.3745,end_turn,succeeded
 2026-12-07,msgbatch_01WVAqFMQ3z7Etdihiz7tfe1,t2-familles-polynomiales,claude-fable-5-2,high,128000,2322,106202,101352,2.1333,end_turn,succeeded
 2026-12-07,msgbatch_01WVAqFMQ3z7Etdihiz7tfe1,t1-tiers-lisse,claude-fable-5-2,high,128000,2363,97887,93498,1.9672,end_turn,succeeded
+2026-12-07,msgbatch_01LyWkzVyEsgo9hcqHDtyc4r,t2-critique,claude-fable-5-2,high,128000,11459,47874,39782,1.0033,end_turn,succeeded
+2026-12-07,msgbatch_01LyWkzVyEsgo9hcqHDtyc4r,t2-plan-lean,claude-fable-5-2,high,128000,11595,84381,66308,1.7340,end_turn,succeeded
