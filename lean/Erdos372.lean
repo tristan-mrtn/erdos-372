@@ -3,6 +3,7 @@ import Erdos372.Conditional
 import Erdos372.Lemme6
 import Erdos372.PisteB
 import Erdos372.Mertens
+import Erdos372.Caractere
 
 /-!
 # Projet Erdős #372
