@@ -2,6 +2,7 @@ import Erdos372.Lemme8
 import Erdos372.Conditional
 import Erdos372.Lemme6
 import Erdos372.PisteB
+import Erdos372.Mertens
 
 /-!
 # Projet Erdős #372
