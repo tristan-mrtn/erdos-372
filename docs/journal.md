@@ -9,3 +9,4 @@
 - Assemblage fait (`Conditional.lean`) : **piste A terminée**, sans `sorry`, axiomes standard uniquement. Hypothèse affaiblie de « k = 50 » à « il existe k » (signalé dans #4).
 - Prochaine étape : faire relire l'hypothèse ; préparer le dossier Fable de la piste B (preuve élémentaire).
 - Lecture de Maynard (2016) : le théorème 3.1 traite des formes linéaires a_i·n + b_i distinctes, à pentes différentes, ce qui couvre `HypMaynard` (déduction rédigée, étape Bombieri-Vinogradov à faire valider). Dans Polymath8b (arXiv v4), DHL[50,2] porte sur des translatés n + h_i ; la remarque citée par Kim pour les pentes différentes n'a pas été trouvée.
+- Note d'une page (`docs/note/`) envoyée à Samuel Zamour (LMO) pour faire relire la déduction de `HypMaynard`. En attente de réponse.
