@@ -41,7 +41,8 @@ for m in ["<<", "<>", "><", ">>"]:
 print(f"   (le motif cherché est '>>' : {compte['>>']} valeurs)")
 
 
-# 2. Famille de Balog : (n, n+1, n+2) = (m^2 - 1, m^2, m^2 + 1)
+# 2. Famille (n, n+1, n+2) = (m^2 - 1, m^2, m^2 + 1). Ce n'est pas celle de Balog, qui est
+#    n = m^2 - 2 (voir docs/journal.md et scripts/verifie_m2_moins_2.py).
 def P_grand(x, delai=5):
     """Plus grand facteur premier par sympy, avec délai maximal (None si dépassé)."""
     def stop(*_):
