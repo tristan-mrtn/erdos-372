@@ -57,3 +57,33 @@ for r in range(1, 20000):
                 print(f"r={r} (i,j)=({i},{j}) n={n} P={P(n)},{P(n+1)},{P(n+2)} ok={ok}")
 print("paires testées :", trouves, "| échecs :", echecs)
 assert echecs == 0, "la construction de Kim échoue sur au moins un cas"
+
+# --- Lemme 8 et assemblage, avec exactement les définitions de la preuve Lean ---
+# M = ∏_{x ∈ s} ∏_{y ∈ s} (y / (y - x) + 1) avec la soustraction et la division de ℕ :
+# si y ≤ x, alors y - x = 0, y / 0 = 0 et le facteur vaut 1.
+def sub_nat(a, b):
+    return max(a - b, 0)
+
+def div_nat(a, b):
+    return 0 if b == 0 else a // b
+
+s4 = sorted(etape(etape(etape(etape(set())))))
+M_lean = prod(div_nat(y, sub_nat(y, x)) + 1 for x in s4 for y in s4)
+borne = max(s4)
+print("Assemblage : s =", s4, " M =", M_lean)
+cas = 0
+for r in range(borne + 1, borne + 3000):
+    for x in s4:
+        for y in s4:
+            if x >= y:
+                continue
+            p, q = x * M_lean * r + 1, y * M_lean * r + 1
+            if not (isprime(p) and isprime(q)):
+                continue
+            d = y - x
+            n = (x // d) * q
+            assert n + 1 == (y // d) * p
+            assert P(n) == q and P(n + 1) == p and P(n + 2) < p and r <= n, (x, y, r)
+            cas += 1
+print("Assemblage : cas testés :", cas, "(tous conformes)")
+assert cas > 0

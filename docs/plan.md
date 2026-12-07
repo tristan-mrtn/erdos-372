@@ -1,15 +1,17 @@
 # Plan
 
 ## Piste A : preuve conditionnelle (objectif sûr)
-Hypothèse nommée, cas particulier du théorème de Maynard (Polymath8b, k = 50) :
+Hypothèse nommée `HypMaynard`, conséquence du théorème de Maynard sur les formes linéaires :
 
-> Pour toute suite d'entiers 0 < a_1 < … < a_50, il existe une infinité de r tels qu'au moins deux des a_i·r + 1 sont premiers.
+> Il existe k tel que, pour tous entiers 0 < a_1 < … < a_k, une infinité de r rendent premières au moins deux des formes a_i·r + 1.
 
-1. Définitions et lemmes de base sur `Nat.maxPrimeFac` (borne P(m) ≤ m, P(c·p) = p si p premier et c < p…).
+(Version initiale : k = 50, d'après Polymath8b cité par Kim. Remplacée dans #4 par « il existe k », hypothèse plus faible, donc théorème plus fort.)
+
+1. ~~Lemmes de base sur `Nat.maxPrimeFac`~~ : fournis par formal-conjectures (`maxPrimeFac_mul`, `maxPrimeFac_le`).
 2. ~~Lemme 6 en Lean (construction par récurrence, propriété de divisibilité).~~ Fait (#3).
-3. Lemme 8 en Lean (identités, inégalités pour r grand).
-4. Assemblage : hypothèse ⇒ `erdos_372`.
-5. Contrôle : `#print axioms`, relecture humaine de l'hypothèse (doit être exactement un énoncé prouvé dans la littérature).
+3. ~~Lemme 8 en Lean (identités, inégalités pour r grand).~~ Fait (#4).
+4. ~~Assemblage : hypothèse ⇒ `erdos_372`.~~ Fait (#4) : `erdos_372_of_maynard`, et `erdos_372_of_maynard_enonce_officiel` vérifie que l'énoncé est exactement celui de formal-conjectures.
+5. Contrôle : `#print axioms` fait (axiomes standard uniquement). **Reste : relecture humaine de l'hypothèse**, qui doit découler d'un théorème publié (voir `docs/etat-de-l-art.md`).
 
 ## Piste B : preuve élémentaire (ambitieux)
 1. Dossier : énoncé, constructions connues (Erdős-Pomerance pour le motif croissant, Balog n = m² − 2, Kim), ce qui échoue et pourquoi.

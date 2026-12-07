@@ -14,7 +14,7 @@ theorem erdos_372 :
 
 | Piste | But | Statut |
 |---|---|---|
-| A | Preuve Lean **conditionnelle** : « deux premiers parmi 50 formes linéaires (Maynard, Polymath8b) » ⇒ `erdos_372`, en suivant la preuve de Kim (2020) | à faire |
+| A | Preuve Lean **conditionnelle** : « deux premiers parmi k formes linéaires a_i·r + 1 (Maynard) » ⇒ `erdos_372`, en suivant la preuve de Kim (2020) | **fait** (#4), sans `sorry` ; l'hypothèse reste à faire relire |
 | B | Chercher une preuve **élémentaire** (sans crible), la question d'Erdős et Pomerance | exploration |
 | C | Si B aboutit : preuve Lean **inconditionnelle** et PR vers formal-conjectures pour retirer le `sorry` | plus tard |
 
