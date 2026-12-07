@@ -20,3 +20,12 @@ pas un axiome : elle n'apparaît donc pas dans cette liste.
 
 -- Même théorème, énoncé avec le type exact de `Erdos372.erdos_372` (formal-conjectures)
 #print axioms Erdos372Projet.erdos_372_of_maynard_enonce_officiel
+
+-- Piste B, étape 1 : pics de P jamais voisins, lemme du triplet (famille x² − 2)
+#print axioms Erdos372Projet.pas_deux_pics_consecutifs
+#print axioms Erdos372Projet.triplet
+#print axioms Erdos372Projet.existe_non_pic
+
+-- Piste B : HypDensite implique erdos_372 (l'hypothèse est un argument, pas un axiome)
+#print axioms Erdos372Projet.erdos_372_of_densite
+#print axioms Erdos372Projet.erdos_372_of_densite_enonce_officiel
