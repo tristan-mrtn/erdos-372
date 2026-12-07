@@ -1,8 +1,8 @@
 {
   "nom": "tour1",
-  "description": "Tour 1 : exploration, 5 angles indépendants, effort high.",
+  "description": "Tour 1 : exploration, 5 angles indépendants, effort high. max_tokens porté de 64 000 à 128 000 (maximum de sortie de Fable 5.2) après le premier lancement (lot msgbatch_01C3vaTtgmPbsiJrzkG4UKHh), dont les 5 requêtes ont épuisé leurs 64 000 jetons en réflexion sans écrire de réponse.",
   "effort": "high",
-  "max_tokens": 64000,
+  "max_tokens": 128000,
   "angles": [
     {
       "id": "t1-tiers-lisse",

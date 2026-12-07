@@ -16,7 +16,7 @@ Hypothèse nommée `HypMaynard`, conséquence du théorème de Maynard sur les f
 ## Piste B : preuve élémentaire (ambitieux)
 1. ~~Dossier~~ : `fable/dossier.md` (#7).
 2. ~~Exploration numérique~~ : `scripts/explore_familles.py`, résultats dans `fable/donnees/` (#7). Motif présent pour 16,4 % des n ≤ 2·10^6, 1,6 % dans la famille de Balog, et pour la plupart des K dans les familles p^K − 2.
-3. Tentatives Fable en lot : tour 1 prêt (`fable/tours/tour1.json`, 5 angles, coût maximal environ 6,50 $), **à lancer par Tristan** (`fable/README.md`). Puis développement de la meilleure piste et critique dans un contexte neuf.
+3. Tentatives Fable en lot : tour 1 (`fable/tours/tour1.json`, 5 angles). Premier lancement à 64 000 jetons : aucune réponse écrite, tout est parti en réflexion (voir `docs/journal.md`). Relance à 128 000 jetons (maximum de Fable 5.2, coût maximal environ 12,90 $), **à lancer par Tristan** (`fable/README.md`). Puis développement de la meilleure piste et critique dans un contexte neuf.
 4. Toute idée prometteuse est d'abord testée numériquement, puis rédigée, puis formalisée.
 
 ## Piste C : contribution
