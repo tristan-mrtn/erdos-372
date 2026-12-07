@@ -4,6 +4,7 @@ import Erdos372.Lemme6
 import Erdos372.PisteB
 import Erdos372.Mertens
 import Erdos372.Caractere
+import Erdos372.MertensMod8
 
 /-!
 # Projet Erdős #372

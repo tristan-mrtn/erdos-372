@@ -41,3 +41,10 @@ pas un axiome : elle n'apparaît donc pas dans cette liste.
 #print axioms Erdos372Projet.abs_Lchi_sub_le
 #print axioms Erdos372Projet.Lchi_ge
 #print axioms Erdos372Projet.abs_sum_chi_log_le
+
+-- Piste B, étape 2c : Mertens pour les premiers ≡ ±1 (mod 8), majoration (lemmes 4 à 6)
+#print axioms Erdos372Projet.sum_chi_log_eq
+#print axioms Erdos372Projet.abs_sum_fChi_le
+#print axioms Erdos372Projet.sum_vonMangoldt_div_le
+#print axioms Erdos372Projet.sum_one_add_chi_vonMangoldt_le
+#print axioms Erdos372Projet.sum_primesLE_one_add_chi_le

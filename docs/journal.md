@@ -41,4 +41,8 @@
 - Étape 2a (#14) : CI verte au premier essai.
 - Étape 2b (#17), `lean/Erdos372/Caractere.lean` : `chi` (le caractère `ZMod.χ₈` de Mathlib comme fonction ℕ → ℝ, complètement multiplicatif), |Σ_{M < n ≤ k} χ₈(n)| ≤ 2, sommation par parties en sommes finies, L(N) = Σ_{m ≤ N} χ₈(m)/m ≥ 1/3 et |L(N) − L(M)| ≤ 2/(M + 1), |Σ_{n ≤ N} χ₈(n) log n / n| ≤ 2.
 - Prochaine idée : étape 2c, |Σ_{d ≤ N} χ₈(d) Λ(d)/d| bornée (identité log n = Σ_{d | n} Λ(d), échange de sommes, L(N/d) = L(N) + O(d/N)), puis Mertens pour les premiers ≡ ±1 (mod 8).
-
+- Étape 2b (#17) : CI verte au premier essai, fusionnée.
+- Étape 2c (#18), `lean/Erdos372/MertensMod8.lean` (lemmes 4 à 6 de la critique) : identité de convolution Σ_{n ≤ N} χ₈(n) log n / n = Σ_{d ≤ N} χ₈(d) Λ(d)/d · L(⌊N/d⌋) (convolée de Dirichlet, échange de sommes `ArithmeticFunction.sum_Ioc_mul_eq_sum_sum` de Mathlib) ; |Σ_{d ≤ N} χ₈(d) Λ(d)/d| ≤ 3(2 + 2(log 4 + 4)) ≈ 38,3 ; Σ_{d ≤ N} Λ(d)/d ≤ log N + log 4 + 4 ; Σ_{d ≤ N} (1 + χ₈(d)) Λ(d)/d ≤ log N + 7 log 4 + 34, et la même borne sur les seuls premiers. Constantes larges, sans conséquence : seule compte leur indépendance en N.
+- Vérification numérique préalable (`scripts/verifie_mertens_mod8.py`, N ≤ 10⁶ ; ajouté à la CI en mode rapide, N ≤ 10⁵) : identité exacte à 3·10⁻¹⁴ près ; |Σ χ₈(d)Λ(d)/d| ≤ 0,784 (maximum en N = 70 ; −0,63 en N = 10⁶) ; ψ(N)/N ≤ 1,04 ; Σ Λ(d)/d − log N et Σ (1 + χ₈(d))Λ(d)/d − log N restent ≤ 0 (maximum 0 en N = 1 ; −0,58 et −1,21 en N = 10⁵).
+- Note de reprise ajoutée à `CLAUDE.md` (état du projet, méthode de travail) pour repartir d'une conversation neuve.
+- Prochaine idée : lire le résultat de la CI de #18 (en cas d'échec, les erreurs Lean sont recopiées dans un commentaire de la PR) ; puis étape 3, `HypDensite` : lemmes 1 à 3 et 7 à 11 de la critique (comptages modulo p^j des racines de x² ≡ 2, crible fini par le lemme chinois, étape de Tchebychev sur ∏(x² − 2), dichotomie selon Σ_{q ≡ ±1 (8)} 1/q, assemblage).
