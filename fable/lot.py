@@ -119,8 +119,15 @@ def charger_tour(chemin):
     return json.loads(pathlib.Path(chemin).read_text(encoding="utf-8"))
 
 
+def lire_dossier(tour):
+    """Dossier commun du tour : `fable/dossier.md` par défaut, ou le fichier de `fable/` indiqué
+    par le champ « dossier » du tour."""
+    return (RACINE / tour.get("dossier", DOSSIER.name)).read_text(encoding="utf-8")
+
+
 def cmd_estimer(args, client=None):
-    requetes = construire_requetes(charger_tour(args.tour), DOSSIER.read_text(encoding="utf-8"), args.test)
+    tour = charger_tour(args.tour)
+    requetes = construire_requetes(tour, lire_dossier(tour), args.test)
     entrees = [jetons_entree(client, r) for r in requetes]
     lignes, total = tableau_couts(requetes, entrees)
     print("\n".join(lignes))

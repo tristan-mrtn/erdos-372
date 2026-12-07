@@ -5,6 +5,7 @@ Ce dossier prépare les tentatives de preuve élémentaire confiées à Claude F
 ## Contenu
 - `dossier.md` : le dossier commun envoyé à chaque requête (énoncé, état de l'art, identité de Kim généralisée, données numériques, obstacles connus, format de réponse attendu). En anglais.
 - `tours/tour1.json` : le tour 1, cinq angles indépendants, effort `high`, `max_tokens` = 128 000, le maximum de sortie de Fable 5.2 (64 000 au premier lancement, entièrement consommés par la réflexion).
+- `tours/tour2.json` et `dossier-tour2.md` : le tour 2, deux requêtes (critique à froid de la preuve du tour 1, plan de formalisation Lean de `HypDensite`), effort `high`, 128 000 jetons ; coût maximal environ 5,20 $. Un tour peut nommer son propre dossier avec le champ `"dossier"` (fichier de `fable/`) ; sans ce champ, c'est `dossier.md`.
 - `lot.py` : envoi en lot (Message Batches, moitié prix) avec plafond de dépense, suivi, récupération et journal des coûts.
 - `test_lot.py` : tests hors ligne du script (aucun appel réseau).
 - `donnees/` : sorties des scripts d'exploration citées dans le dossier.
@@ -25,6 +26,10 @@ python3 fable/lot.py recuperer --lot <identifiant>   # relançable sans doublon
 
 # 2. Le vrai tour 1 avec Fable 5.2 (coût maximal affiché avant confirmation, environ 12,90 $)
 python3 fable/lot.py lancer --tour fable/tours/tour1.json --budget 14
+
+# 3. Le tour 2 (coût maximal environ 5,20 $, sous le plafond par défaut de 10 $)
+python3 fable/lot.py estimer --tour fable/tours/tour2.json
+python3 fable/lot.py lancer --tour fable/tours/tour2.json
 ```
 
 À 128 000 jetons, le coût maximal du tour 1 dépasse le plafond par défaut (10 $) : sans `--budget 14`, le script refuse de lancer. 128 000 est le maximum de sortie de Fable 5.2, y compris en lot : si la réflexion consomme encore tout, il faudra jouer sur l'effort ou la consigne, pas sur les jetons.

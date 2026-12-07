@@ -109,9 +109,16 @@ def main():
     assert all(re.fullmatch(r"[a-zA-Z0-9_-]{1,64}", r["custom_id"]) for r in reqs)
 
     # 2. Mode test : Sonnet, effort low, 2000 jetons, résumé de réflexion demandé.
+    #    Dossier : dossier.md par défaut, ou celui que nomme le tour (tour 2 : 2 angles).
     t = lot.construire_requetes(lot.charger_tour(TOUR), "DOSSIER", test=True)
     assert all(r["params"]["model"] == "claude-sonnet-5-5" and r["params"]["max_tokens"] == 2000 for r in t)
     assert all(r["params"]["thinking"] == resume for r in t)
+    assert lot.lire_dossier(lot.charger_tour(TOUR)) == lot.DOSSIER.read_text(encoding="utf-8")
+    tour2 = lot.charger_tour(TOUR.parent / "tour2.json")
+    assert lot.lire_dossier(tour2) == (TOUR.parent.parent / tour2["dossier"]).read_text(encoding="utf-8")
+    r2 = lot.construire_requetes(tour2, lot.lire_dossier(tour2))
+    assert len(r2) == 2 and all(r["params"]["max_tokens"] == 128000 for r in r2)
+    assert all(re.fullmatch(r"[a-zA-Z0-9_-]{1,64}", r["custom_id"]) for r in r2)
 
     # 3. Coûts : 5000 jetons d'entrée et 64000 de sortie en lot Fable = 0.02 + 1.28 = 1.30 $ ;
     #    tour 1 à 128000 jetons : 5 × (0.02 + 2.56) = 12.90 $.
