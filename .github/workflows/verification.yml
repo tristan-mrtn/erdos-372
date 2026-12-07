@@ -56,4 +56,5 @@ jobs:
       - run: python3 scripts/verifie_m2_moins_2.py --rapide
       - run: python3 scripts/verifie_mertens_mod8.py --rapide
       - run: python3 scripts/verifie_racines.py --rapide
+      - run: python3 scripts/verifie_crible.py --rapide
       - run: python3 fable/test_lot.py
