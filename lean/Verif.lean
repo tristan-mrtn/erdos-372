@@ -29,3 +29,7 @@ pas un axiome : elle n'apparaît donc pas dans cette liste.
 -- Piste B : HypDensite implique erdos_372 (l'hypothèse est un argument, pas un axiome)
 #print axioms Erdos372Projet.erdos_372_of_densite
 #print axioms Erdos372Projet.erdos_372_of_densite_enonce_officiel
+
+-- Piste B, étape 2a : premier théorème de Mertens (majoration et minoration)
+#print axioms Erdos372Projet.mertens_maj
+#print axioms Erdos372Projet.mertens_min_pred
