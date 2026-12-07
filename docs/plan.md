@@ -20,7 +20,7 @@ Hypothèse nommée `HypMaynard`, conséquence du théorème de Maynard sur les f
 4. **Reste :** faire relire la preuve par un humain ; lire Balog (2001) pour savoir si elle est déjà connue sans crible.
 5. Formalisation Lean (objectif : `erdos_372` sans hypothèse, donc la piste C, et la fiche JSP-000307 du prix Justin Sun, qui n'a pas de preuve Lean) :
    - ~~étape 1 (#12) : cœur combinatoire et réduction `HypDensite ⇒ erdos_372` (`lean/Erdos372/PisteB.lean`)~~ : fait ;
-   - étape 2 : Mertens pour les premiers ≡ ±1 (mod 8), majoration seulement, en sommes finies (absent de Mathlib) : ~~2a premier théorème de Mertens (#14)~~ fait ; 2b sommes de χ₈, sommation par parties, L(N) ≥ 1/3 ; 2c Σ χ₈(p) log p / p bornée, puis la version mod 8 ;
+   - étape 2 : Mertens pour les premiers ≡ ±1 (mod 8), majoration seulement, en sommes finies (absent de Mathlib) : ~~2a premier théorème de Mertens (#14)~~ fait ; ~~2b sommes de χ₈, sommation par parties, L(N) ≥ 1/3 (#17)~~ fait ; 2c Σ χ₈(d) Λ(d)/d bornée, puis Σ_{d ≤ N} (1 + χ₈(d)) Λ(d)/d ≤ log N + C (`lean/Erdos372/MertensMod8.lean`, #18, CI à confirmer) ;
    - étape 3 : `HypDensite`, selon les lemmes de la critique du tour 2 (`fable/resultats/msgbatch_01LyWkzVyEsgo9hcqHDtyc4r/t2-critique.md`, section 4) : comptages modulo p^j, crible fini (lemme chinois), étape de Tchebychev sur ∏(x² − 2), dichotomie selon que Σ_{q ≡ ±1 (8)} 1/q converge ou non, assemblage.
 6. Toute idée prometteuse est d'abord testée numériquement, puis rédigée, puis formalisée.
 
