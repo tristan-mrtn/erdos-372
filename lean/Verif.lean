@@ -64,3 +64,12 @@ pas un axiome : elle n'apparaît donc pas dans cette liste.
 #print axioms Erdos372Projet.card_crible_le_reel
 #print axioms Erdos372Projet.prod_one_sub_le_exp
 #print axioms Erdos372Projet.card_crible_le_exp
+
+-- Piste B, étape 3c : étape de Tchebychev sur ∏ (x² − 2) (lemmes 2, 8 et 9 de la critique)
+#print axioms Erdos372Projet.sm_le_log
+#print axioms Erdos372Projet.sm_eq_log
+#print axioms Erdos372Projet.log_le_sm
+#print axioms Erdos372Projet.sum_sm_eq
+#print axioms Erdos372Projet.sum_sm_le
+#print axioms Erdos372Projet.sum_log_ge
+#print axioms Erdos372Projet.etoile

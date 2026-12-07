@@ -67,7 +67,7 @@ lemma not_four_dvd_sq_sub_two {x : ℕ} (hx : 2 ≤ x) : ¬ 4 ∣ x ^ 2 - 2 := b
     have hr : x % 4 < 4 := Nat.mod_lt _ (by norm_num)
     rw [Nat.pow_mod]
     generalize x % 4 = r at hr ⊢
-    interval_cases r <;> first | decide | simp
+    interval_cases r <;> decide
   omega
 
 /-- Si `x² − 2` est pair, `x` est pair. -/
@@ -77,7 +77,7 @@ lemma two_dvd_of_two_dvd_sq_sub_two {x : ℕ} (hx : 2 ≤ x) (h : 2 ∣ x ^ 2 - 
     have hr : x % 2 < 2 := Nat.mod_lt _ (by norm_num)
     rw [Nat.pow_mod]
     generalize x % 2 = r at hr ⊢
-    interval_cases r <;> first | decide | simp
+    interval_cases r <;> decide
   omega
 
 /-- Pour `x ≥ 2`, `q ∣ x² − 2` équivaut à `x² ≡ 2 (mod q)`. -/
@@ -89,7 +89,7 @@ lemma dvd_sq_sub_two_iff {q x : ℕ} (hx : 2 ≤ x) : q ∣ x ^ 2 - 2 ↔ x ^ 2 
 (`ZMod.exists_sq_eq_two_iff`). -/
 lemma mod_eight_of_dvd {p x : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hx : 2 ≤ x)
     (h : p ∣ x ^ 2 - 2) : p % 8 = 1 ∨ p % 8 = 7 := by
-  haveI := Fact.mk hp
+  have := Fact.mk hp
   have hx2 : 2 ≤ x ^ 2 := by nlinarith
   have h0 : ((x ^ 2 - 2 : ℕ) : ZMod p) = 0 := (ZMod.natCast_eq_zero_iff _ _).mpr h
   rw [Nat.cast_sub hx2] at h0
@@ -308,7 +308,7 @@ lemma card_non_racines_le {q : ℕ} (hq : q.Prime) (hq8 : q % 8 = 1 ∨ q % 8 = 
   have hq2 : q ≠ 2 := by
     rintro rfl
     omega
-  haveI := Fact.mk hq
+  have := Fact.mk hq
   obtain ⟨s, hs⟩ := (ZMod.exists_sq_eq_two_iff hq2).mpr hq8
   -- les deux racines `s.val` et `(-s).val`
   have ha : s.val ^ 2 ≡ 2 [MOD q] := by

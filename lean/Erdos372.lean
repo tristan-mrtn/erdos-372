@@ -7,6 +7,7 @@ import Erdos372.Caractere
 import Erdos372.MertensMod8
 import Erdos372.Racines
 import Erdos372.Crible
+import Erdos372.Tchebychev
 
 /-!
 # Projet Erdős #372

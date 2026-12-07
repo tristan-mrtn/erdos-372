@@ -67,10 +67,8 @@ lemma card_bonsResidus_le (S : Finset ℕ) (hS : ∀ q ∈ S, q.Prime ∧ (q % 8
         (bonsResidus (insert q S) : Set ℕ) := by
       intro r hr s hs hrs
       have hrs' : (r % q, r % (∏ q' ∈ S, q')) = (s % q, s % (∏ q' ∈ S, q')) := hrs
-      obtain ⟨h1, h2⟩ : r % q = s % q ∧ r % (∏ q' ∈ S, q') = s % (∏ q' ∈ S, q') := by
-        first
-        | exact Prod.mk.inj hrs'
-        | simpa using hrs'
+      obtain ⟨h1, h2⟩ : r % q = s % q ∧ r % (∏ q' ∈ S, q') = s % (∏ q' ∈ S, q') :=
+        Prod.mk.inj hrs'
       have hmod : r ≡ s [MOD q * ∏ q' ∈ S, q'] :=
         (Nat.modEq_and_modEq_iff_modEq_mul hcop).mp ⟨h1, h2⟩
       have hr1 : r ∈ bonsResidus (insert q S) := hr
@@ -112,10 +110,7 @@ theorem card_crible_le (S : Finset ℕ) (hS : ∀ q ∈ S, q.Prime ∧ (q % 8 = 
     have hxy' : (x / (∏ q ∈ S, q), x % (∏ q ∈ S, q)) = (y / (∏ q ∈ S, q), y % (∏ q ∈ S, q)) :=
       hxy
     obtain ⟨h1, h2⟩ : x / (∏ q ∈ S, q) = y / (∏ q ∈ S, q) ∧
-        x % (∏ q ∈ S, q) = y % (∏ q ∈ S, q) := by
-      first
-      | exact Prod.mk.inj hxy'
-      | simpa using hxy'
+        x % (∏ q ∈ S, q) = y % (∏ q ∈ S, q) := Prod.mk.inj hxy'
     calc x = (∏ q ∈ S, q) * (x / (∏ q ∈ S, q)) + x % (∏ q ∈ S, q) := (Nat.div_add_mod x _).symm
       _ = (∏ q ∈ S, q) * (y / (∏ q ∈ S, q)) + y % (∏ q ∈ S, q) := by rw [h1, h2]
       _ = y := Nat.div_add_mod y _
@@ -138,10 +133,7 @@ theorem card_crible_le_reel (S : Finset ℕ) (hS : ∀ q ∈ S, q.Prime ∧ (q %
   have hP0 : (0 : ℝ) ≤ ((∏ q ∈ S, (q - 2) : ℕ) : ℝ) := Nat.cast_nonneg _
   have hPQn : ∏ q ∈ S, (q - 2) ≤ ∏ q ∈ S, q :=
     Finset.prod_le_prod (fun q _ => Nat.zero_le (q - 2)) (fun q _ => Nat.sub_le q 2)
-  have hPQ : ((∏ q ∈ S, (q - 2) : ℕ) : ℝ) ≤ ((∏ q ∈ S, q : ℕ) : ℝ) := by
-    first
-    | exact Nat.cast_le.mpr hPQn
-    | exact_mod_cast hPQn
+  have hPQ : ((∏ q ∈ S, (q - 2) : ℕ) : ℝ) ≤ ((∏ q ∈ S, q : ℕ) : ℝ) := Nat.cast_le.mpr hPQn
   -- `∏ (q − 2) = Q ∏ (1 − 2/q)` dans `ℝ`
   have hfact : ((∏ q ∈ S, (q - 2) : ℕ) : ℝ)
       = ((∏ q ∈ S, q : ℕ) : ℝ) * ∏ q ∈ S, (1 - 2 / (q : ℝ)) := by
@@ -149,15 +141,12 @@ theorem card_crible_le_reel (S : Finset ℕ) (hS : ∀ q ∈ S, q.Prime ∧ (q %
     refine Finset.prod_congr rfl fun q hq => ?_
     have h2 : 2 ≤ q := (hS q hq).1.two_le
     have hq0 : (q : ℝ) ≠ 0 := by exact_mod_cast (hS q hq).1.ne_zero
-    rw [Nat.cast_sub h2, one_sub_div hq0, mul_div_cancel₀ _ hq0] <;> norm_num
+    rw [Nat.cast_sub h2, one_sub_div hq0, mul_div_cancel₀ _ hq0]
+    norm_num
   have hdiv : ((X / (∏ q ∈ S, q) : ℕ) : ℝ) ≤ (X : ℝ) / ((∏ q ∈ S, q : ℕ) : ℝ) := Nat.cast_div_le
   have hcard : (((Icc 3 X).filter (fun x => ∀ q ∈ S, ¬ q ∣ x ^ 2 - 2)).card : ℝ)
       ≤ (((X / (∏ q ∈ S, q) : ℕ) : ℝ) + 1) * ((∏ q ∈ S, (q - 2) : ℕ) : ℝ) := by
-    first
-    | exact_mod_cast card_crible_le S hS X
-    | (have h' := (Nat.cast_le (α := ℝ)).mpr (card_crible_le S hS X)
-       rw [Nat.cast_mul, Nat.cast_add, Nat.cast_one] at h'
-       exact h')
+    exact_mod_cast card_crible_le S hS X
   calc (((Icc 3 X).filter (fun x => ∀ q ∈ S, ¬ q ∣ x ^ 2 - 2)).card : ℝ)
       ≤ (((X / (∏ q ∈ S, q) : ℕ) : ℝ) + 1) * ((∏ q ∈ S, (q - 2) : ℕ) : ℝ) := hcard
     _ = ((X / (∏ q ∈ S, q) : ℕ) : ℝ) * ((∏ q ∈ S, (q - 2) : ℕ) : ℝ)
