@@ -48,3 +48,12 @@ pas un axiome : elle n'apparaît donc pas dans cette liste.
 #print axioms Erdos372Projet.sum_vonMangoldt_div_le
 #print axioms Erdos372Projet.sum_one_add_chi_vonMangoldt_le
 #print axioms Erdos372Projet.sum_primesLE_one_add_chi_le
+
+-- Piste B, étape 3a : racines de x² ≡ 2 modulo p^j (lemme 1 de la critique, majoration locale)
+#print axioms Erdos372Projet.not_four_dvd_sq_sub_two
+#print axioms Erdos372Projet.mod_eight_of_dvd
+#print axioms Erdos372Projet.modEq_or_dvd_add
+#print axioms Erdos372Projet.card_racines_le
+#print axioms Erdos372Projet.card_racines_le_two
+#print axioms Erdos372Projet.vonMangoldt_mul_card_racines_le
+#print axioms Erdos372Projet.card_non_racines_le
