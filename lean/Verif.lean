@@ -57,3 +57,10 @@ pas un axiome : elle n'apparaît donc pas dans cette liste.
 #print axioms Erdos372Projet.card_racines_le_two
 #print axioms Erdos372Projet.vonMangoldt_mul_card_racines_le
 #print axioms Erdos372Projet.card_non_racines_le
+
+-- Piste B, étape 3b : crible fini par le lemme chinois (lemme 10 de la critique)
+#print axioms Erdos372Projet.card_bonsResidus_le
+#print axioms Erdos372Projet.card_crible_le
+#print axioms Erdos372Projet.card_crible_le_reel
+#print axioms Erdos372Projet.prod_one_sub_le_exp
+#print axioms Erdos372Projet.card_crible_le_exp
