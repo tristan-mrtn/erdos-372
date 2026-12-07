@@ -8,6 +8,7 @@ import Erdos372.MertensMod8
 import Erdos372.Racines
 import Erdos372.Crible
 import Erdos372.Tchebychev
+import Erdos372.Blocs
 
 /-!
 # Projet Erdős #372
