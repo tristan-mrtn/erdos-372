@@ -29,3 +29,5 @@ jobs:
           python-version: "3.12"
       - run: pip install sympy
       - run: python3 scripts/verifie_kim.py
+      - run: python3 scripts/explore_familles.py --rapide
+      - run: python3 fable/test_lot.py

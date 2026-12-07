@@ -14,9 +14,9 @@ Hypothèse nommée `HypMaynard`, conséquence du théorème de Maynard sur les f
 5. Contrôle : `#print axioms` fait (axiomes standard uniquement). Source de l'hypothèse identifiée : Maynard (2016), théorème 3.1, qui autorise des pentes différentes (#5). **Reste : faire valider par un humain compétent l'étape Bombieri-Vinogradov de la déduction** (voir `docs/etat-de-l-art.md`).
 
 ## Piste B : preuve élémentaire (ambitieux)
-1. Dossier : énoncé, constructions connues (Erdős-Pomerance pour le motif croissant, Balog n = m² − 2, Kim), ce qui échoue et pourquoi.
-2. Exploration numérique : familles explicites (puissances, polynômes cyclotomiques, n = m² − 2…) et fréquence du motif.
-3. Tentatives Fable en batch (5 angles), puis critique dans un contexte neuf.
+1. ~~Dossier~~ : `fable/dossier.md` (#7).
+2. ~~Exploration numérique~~ : `scripts/explore_familles.py`, résultats dans `fable/donnees/` (#7). Motif présent pour 16,4 % des n ≤ 2·10^6, 1,6 % dans la famille de Balog, et pour la plupart des K dans les familles p^K − 2.
+3. Tentatives Fable en lot : tour 1 prêt (`fable/tours/tour1.json`, 5 angles, coût maximal environ 6,50 $), **à lancer par Tristan** (`fable/README.md`). Puis développement de la meilleure piste et critique dans un contexte neuf.
 4. Toute idée prometteuse est d'abord testée numériquement, puis rédigée, puis formalisée.
 
 ## Piste C : contribution
