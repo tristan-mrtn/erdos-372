@@ -5,7 +5,8 @@ Sous-commandes :
   estimer   --tour fable/tours/tour1.json [--test]          coût maximal, sans rien envoyer
   lancer    --tour fable/tours/tour1.json [--test] [--budget 10]
   statut    --lot <identifiant>
-  recuperer --lot <identifiant>                             réponses + journal.csv
+  recuperer --lot <identifiant>                             réponse et réflexion par requête, journal.csv
+                                                            (relançable : aucune ligne en double)
 
 `--test` remplace Fable par Sonnet 5.5 avec effort `low` et 2000 jetons maximum :
 quelques centimes, pour vérifier le circuit avant de dépenser du Fable.
@@ -37,6 +38,13 @@ MODELE = "claude-fable-5-2"
 TEST = {"modele": "claude-sonnet-5-5", "effort": "low", "max_tokens": 2000}
 COLONNES = ["date", "lot", "custom_id", "modele", "effort", "max_tokens", "jetons_entree",
             "jetons_sortie", "dont_reflexion", "cout_usd", "stop_reason", "statut"]
+SANS_REPONSE = "AUCUNE RÉPONSE ÉCRITE"
+AVERTISSEMENT_REFLEXION = ("> Résumé de la réflexion du modèle, produit par l'API : ce n'est pas la réflexion "
+                           "complète, et rien n'y est vérifié. Ne rien en citer sans l'avoir testé (`scripts/`).")
+MESSAGE_TEST = (f"Lot de test ({TEST['modele']}, effort {TEST['effort']}, {TEST['max_tokens']} jetons) : "
+                "il vérifie seulement le circuit (envoi, suivi, récupération, fichiers, journal), pas le contenu. "
+                f"Avec {TEST['max_tokens']} jetons, une réponse absente ou coupée est normale "
+                "et ne dit rien de ce que donnera Fable.")
 
 
 def construire_requetes(tour, dossier, test=False):
@@ -56,6 +64,9 @@ def construire_requetes(tour, dossier, test=False):
                 "model": modele,
                 "max_tokens": max_tokens,
                 "output_config": {"effort": effort},
+                # Sans `display: "summarized"`, Fable 5.2 et Sonnet 5.5 renvoient des blocs de réflexion
+                # vides (documentation de l'API consultée le 7 déc. 2026). Facturation identique.
+                "thinking": {"type": "adaptive", "display": "summarized"},
                 "messages": [{"role": "user", "content": contenu}],
             },
         })
@@ -152,6 +163,69 @@ def cmd_statut(args, client=None):
     return lot.processing_status
 
 
+def texte_reponse(message):
+    """Texte de la réponse écrite (blocs `text`) ; chaîne vide si le modèle n'a rien écrit."""
+    return "\n\n".join(b.text.strip() for b in message.content if b.type == "text" and b.text.strip())
+
+
+def section_reflexion(message):
+    """Réflexion renvoyée par l'API, marquée comme résumé non vérifié.
+
+    Sur Fable 5.2 et Sonnet 5.5, les blocs `thinking` arrivent vides si la requête ne demande pas
+    `thinking.display = "summarized"` (documentation de l'API consultée le 7 déc. 2026) : c'est le cas
+    des lots lancés avant que `construire_requetes` le demande, dont le tour 1.
+    """
+    blocs = [b for b in message.content if b.type == "thinking"]
+    masques = sum(1 for b in message.content if b.type == "redacted_thinking")
+    texte = "\n\n".join((getattr(b, "thinking", "") or "").strip() for b in blocs
+                        if (getattr(b, "thinking", "") or "").strip())
+    lignes = ["## Réflexion renvoyée par l'API (résumé, non vérifié)", "", AVERTISSEMENT_REFLEXION, ""]
+    if texte:
+        lignes.append(texte)
+    elif blocs:
+        lignes.append(f"(Aucun texte de réflexion renvoyé : {len(blocs)} bloc(s) de réflexion vide(s). "
+                      "C'est le cas quand la requête ne demande pas `thinking.display = \"summarized\"` ; "
+                      "la documentation de l'API n'indique alors aucun moyen de récupérer la réflexion après coup.)")
+    else:
+        lignes.append("(Aucun bloc de réflexion dans la réponse.)")
+    if masques:
+        lignes += ["", f"({masques} bloc(s) de réflexion masqué(s) par l'API.)"]
+    return "\n".join(lignes) + "\n"
+
+
+def mettre_a_jour_journal(nouvelles):
+    """Écrit les lignes d'un lot dans journal.csv, sans doublon.
+
+    Une requête déjà journalisée (même lot, même custom_id) est remplacée à sa place et ses
+    éventuels doublons sont retirés ; les autres lignes sont conservées telles quelles.
+    Renvoie (lignes ajoutées, lignes remplacées).
+    """
+    def cle(ligne):
+        return ligne.get("lot", ""), ligne.get("custom_id", "")
+
+    anciennes = []
+    if JOURNAL.exists():
+        with JOURNAL.open(newline="", encoding="utf-8") as f:
+            anciennes = list(csv.DictReader(f))
+    neuves = {cle(l): l for l in nouvelles}
+    placees, resultat = set(), []
+    for ligne in anciennes:
+        k = cle(ligne)
+        if k not in neuves:
+            resultat.append(ligne)
+        elif k not in placees:
+            resultat.append(neuves[k])
+            placees.add(k)
+    resultat += [l for k, l in neuves.items() if k not in placees]
+    provisoire = JOURNAL.with_name(JOURNAL.name + ".tmp")
+    with provisoire.open("w", newline="", encoding="utf-8") as f:
+        journal = csv.DictWriter(f, fieldnames=COLONNES, restval="", extrasaction="ignore")
+        journal.writeheader()
+        journal.writerows(resultat)
+    provisoire.replace(JOURNAL)
+    return len(neuves) - len(placees), len(placees)
+
+
 def cmd_recuperer(args, client=None):
     client = client or client_api(obligatoire=True)
     lot = client.messages.batches.retrieve(args.lot)
@@ -160,39 +234,61 @@ def cmd_recuperer(args, client=None):
     meta = json.loads((LOTS / f"{args.lot}.json").read_text(encoding="utf-8"))
     dossier_sortie = RESULTATS / args.lot
     dossier_sortie.mkdir(parents=True, exist_ok=True)
-    nouveau = not JOURNAL.exists()
-    total = 0.0
-    with JOURNAL.open("a", newline="", encoding="utf-8") as f:
-        journal = csv.DictWriter(f, fieldnames=COLONNES)
-        if nouveau:
-            journal.writeheader()
-        for entree in client.messages.batches.results(args.lot):
-            info = meta["requetes"].get(entree.custom_id, {})
-            ligne = {"date": datetime.date.today().isoformat(), "lot": args.lot,
-                     "custom_id": entree.custom_id, "modele": info.get("modele", ""),
-                     "effort": info.get("effort", ""), "max_tokens": info.get("max_tokens", ""),
-                     "statut": entree.result.type}
-            if entree.result.type == "succeeded":
-                message = entree.result.message
-                u = message.usage
-                details = getattr(u, "output_tokens_details", None)
-                reflexion = getattr(details, "thinking_tokens", "") if details else ""
-                c = cout(message.model, u.input_tokens, u.output_tokens)
-                total += c
-                ligne.update(jetons_entree=u.input_tokens, jetons_sortie=u.output_tokens,
-                             dont_reflexion=reflexion, cout_usd=f"{c:.4f}", stop_reason=message.stop_reason)
-                texte = "\n\n".join(b.text for b in message.content if b.type == "text")
-                entete = (f"# {entree.custom_id}\n\n- Lot : `{args.lot}`\n- Modèle : `{message.model}`, "
-                          f"effort `{info.get('effort', '?')}`, max_tokens {info.get('max_tokens', '?')}\n"
-                          f"- Jetons : entrée {u.input_tokens}, sortie {u.output_tokens} "
-                          f"(dont réflexion {reflexion or '?'})\n- Coût : {c:.4f} $\n"
-                          f"- Fin : `{message.stop_reason}`\n\n---\n\n")
-                (dossier_sortie / f"{entree.custom_id}.md").write_text(entete + texte, encoding="utf-8")
-                if message.stop_reason == "max_tokens":
-                    print(f"  ATTENTION {entree.custom_id} : réponse coupée par max_tokens.")
-            journal.writerow(ligne)
-            print(f"  {entree.custom_id} : {ligne['statut']} {ligne.get('cout_usd', '')}")
-    print(f"Coût réel du lot : {total:.4f} $ ; réponses dans {dossier_sortie}")
+    total, lignes, sans_reponse = 0.0, [], []
+    for entree in client.messages.batches.results(args.lot):
+        ident = entree.custom_id
+        info = meta["requetes"].get(ident, {})
+        resultat = entree.result
+        ligne = {"date": datetime.date.today().isoformat(), "lot": args.lot, "custom_id": ident,
+                 "modele": info.get("modele", ""), "effort": info.get("effort", ""),
+                 "max_tokens": info.get("max_tokens", ""), "statut": resultat.type}
+        if resultat.type == "succeeded":
+            message = resultat.message
+            u = message.usage
+            details = getattr(u, "output_tokens_details", None)
+            reflexion = getattr(details, "thinking_tokens", "") if details else ""
+            c = cout(message.model, u.input_tokens, u.output_tokens)
+            total += c
+            ligne.update(jetons_entree=u.input_tokens, jetons_sortie=u.output_tokens,
+                         dont_reflexion=reflexion, cout_usd=f"{c:.4f}", stop_reason=message.stop_reason)
+            entete = (f"# {ident}\n\n- Lot : `{args.lot}`\n- Modèle : `{message.model}`, "
+                      f"effort `{info.get('effort', '?')}`, max_tokens {info.get('max_tokens', '?')}\n"
+                      f"- Jetons : entrée {u.input_tokens}, sortie {u.output_tokens} "
+                      f"(dont réflexion {reflexion or '?'})\n- Coût : {c:.4f} $\n"
+                      f"- Fin : `{message.stop_reason}`\n\n---\n\n")
+            reponse = texte_reponse(message)
+            avis = ""
+            if not reponse:
+                sans_reponse.append(ident)
+                cause = ("le modèle a atteint max_tokens avant d'écrire sa réponse"
+                         if message.stop_reason == "max_tokens"
+                         else f"le modèle s'est arrêté (`{message.stop_reason}`) sans écrire de réponse")
+                avis = (f"> **{SANS_REPONSE}** : {cause} ({u.output_tokens} jetons de sortie, "
+                        f"dont réflexion {reflexion or '?'}). Seule la réflexion ci-dessous est disponible.\n\n")
+                print(f"  ATTENTION {ident} : {SANS_REPONSE} ({cause}).")
+            elif message.stop_reason == "max_tokens":
+                print(f"  ATTENTION {ident} : réponse coupée par max_tokens.")
+            corps = (entete + avis + "## Réponse\n\n" + (reponse or "(aucune)") + "\n\n---\n\n"
+                     + section_reflexion(message))
+        else:
+            sans_reponse.append(ident)
+            detail = getattr(resultat, "error", None)
+            cause = f"la requête n'a pas abouti (`{resultat.type}`)" + (f" : {detail}" if detail else "")
+            corps = (f"# {ident}\n\n- Lot : `{args.lot}`\n- Modèle : `{info.get('modele', '?')}`, "
+                     f"effort `{info.get('effort', '?')}`, max_tokens {info.get('max_tokens', '?')}\n"
+                     f"- Statut : `{resultat.type}`\n\n---\n\n> **{SANS_REPONSE}** : {cause}.\n")
+            print(f"  ATTENTION {ident} : {SANS_REPONSE} ({cause}).")
+        (dossier_sortie / f"{ident}.md").write_text(corps, encoding="utf-8")
+        lignes.append(ligne)
+        print(f"  {ident} : {ligne['statut']} {ligne.get('cout_usd', '')}")
+    ajoutees, remplacees = mettre_a_jour_journal(lignes)
+    print(f"Coût réel du lot : {total:.4f} $ ; résultats dans {dossier_sortie}")
+    print(f"journal.csv : {ajoutees} ligne(s) ajoutée(s), {remplacees} remplacée(s) (aucun doublon).")
+    if sans_reponse:
+        print(f"ATTENTION : {len(sans_reponse)} requête(s) sur {len(lignes)} sans réponse écrite : "
+              f"{', '.join(sans_reponse)}. Voir l'en-tête de chaque fichier.")
+    if meta.get("test"):
+        print(MESSAGE_TEST)
     return total
 
 
