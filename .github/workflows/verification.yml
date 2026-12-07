@@ -59,4 +59,5 @@ jobs:
       - run: python3 scripts/verifie_crible.py --rapide
       - run: python3 scripts/verifie_tchebychev.py --rapide
       - run: python3 scripts/verifie_blocs.py --rapide
+      - run: python3 scripts/verifie_densite.py --rapide
       - run: python3 fable/test_lot.py
