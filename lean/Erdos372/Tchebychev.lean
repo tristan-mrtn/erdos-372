@@ -32,7 +32,7 @@ namespace Erdos372Projet
 open Finset
 open scoped ArithmeticFunction.vonMangoldt
 
-/-! ### La partie lisse -/
+/- ### La partie lisse -/
 
 /-- Poids de `d` dans la partie lisse : `Λ(d)` si `d ≤ X + 1` ou si `d` n'est pas premier. -/
 noncomputable def poidsLisse (X d : ℕ) : ℝ := if d ≤ X + 1 ∨ ¬ d.Prime then Λ d else 0
@@ -91,7 +91,7 @@ lemma log_le_sm {X x q : ℕ} (hx : 2 ≤ x) (hq : q.Prime) (hqX : q ≤ X + 1)
   rw [← hw, sm]
   exact single_le_sum (fun d _ => poidsLisse_nonneg X d) hmem
 
-/-! ### Échange de sommes -/
+/- ### Échange de sommes -/
 
 /-- `∑_{x ∈ [3, X]} sm X x = ∑_{d ≤ X²} poidsLisse X d · N_X(d)`. -/
 lemma sum_sm_eq (X : ℕ) :
@@ -123,7 +123,7 @@ lemma sum_sm_eq (X : ℕ) :
         refine sum_congr rfl fun d _ => ?_
         rw [← sum_filter, sum_const, nsmul_eq_mul, mul_comm, racines]
 
-/-! ### Majoration de `∑ sm` (lemme 8 de la critique) -/
+/- ### Majoration de `∑ sm` (lemme 8 de la critique) -/
 
 /-- **Lemme 8** : `∑_{x ∈ [3, X]} sm X x ≤ X log X + C X`. -/
 theorem sum_sm_le : ∃ C : ℝ, ∀ X : ℕ, 3 ≤ X →
@@ -172,8 +172,9 @@ theorem sum_sm_le : ∃ C : ℝ, ∀ X : ℕ, 3 ≤ X →
       have hdX : X + 1 < d := (mem_Ioc.mp hd).1
       by_cases hp : d.Prime
       · have hc : ¬ (d ≤ X + 1 ∨ ¬ d.Prime) := by
-          push_neg
-          exact ⟨hdX, hp⟩
+          rintro (h' | h')
+          · omega
+          · exact h' hp
         have h0 : poidsLisse X d = 0 := by rw [poidsLisse, if_neg hc]
         rw [h0, if_neg (not_not.mpr hp)]
         simp
@@ -193,9 +194,8 @@ theorem sum_sm_le : ∃ C : ℝ, ∀ X : ℕ, 3 ≤ X →
         rw [mem_Ioc] at hd ⊢
         omega
       · intro d _ _
-        split_ifs
-        · exact mul_nonneg (by norm_num) ArithmeticFunction.vonMangoldt_nonneg
-        · simp
+        have hΛ : 0 ≤ Λ d := ArithmeticFunction.vonMangoldt_nonneg
+        split_ifs <;> linarith
     have hpt : ∑ d ∈ Ioc 0 (X ^ 2), (if ¬ d.Prime then Λ d else 0)
         = Chebyshev.psi ((X ^ 2 : ℕ) : ℝ) - Chebyshev.theta ((X ^ 2 : ℕ) : ℝ) := by
       rw [Chebyshev.psi_sub_theta_eq_sum_not_prime, Nat.floor_natCast, sum_filter]
@@ -229,7 +229,7 @@ theorem sum_sm_le : ∃ C : ℝ, ∀ X : ℕ, 3 ≤ X →
   have hX2' := mul_le_mul_of_nonneg_left hX2 (by linarith : (0 : ℝ) ≤ Real.log 4 + 4)
   linarith
 
-/-! ### Minoration de `∑ log (x² − 2)` -/
+/- ### Minoration de `∑ log (x² − 2)` -/
 
 /-- `∑_{x ≤ n} log x = log n!`. -/
 lemma sum_log_eq_log_factorial (n : ℕ) :
@@ -258,7 +258,8 @@ lemma sum_log_ge {X : ℕ} (hX : 3 ≤ X) :
     have h1 : (x : ℝ) ^ 2 / 2 ≤ (x : ℝ) ^ 2 - 2 := by nlinarith
     have h2 : 0 < (x : ℝ) ^ 2 / 2 := by positivity
     have h3 : Real.log ((x : ℝ) ^ 2 / 2) = 2 * Real.log x - Real.log 2 := by
-      rw [Real.log_div (by positivity) (by norm_num), Real.log_pow] <;> norm_num
+      rw [Real.log_div (by positivity) (by norm_num), Real.log_pow]
+      norm_num
     rw [← h3]
     exact Real.log_le_log h2 h1
   -- `∑_{x ∈ [3, X]} log x = log X! − log 2`
@@ -290,7 +291,7 @@ lemma sum_log_ge {X : ℕ} (hX : 3 ≤ X) :
   have hXlog2 : (X : ℝ) * Real.log 2 ≤ X * 1 := mul_le_mul_of_nonneg_left hlog2 hX0.le
   linarith
 
-/-! ### L'inégalité (★) (lemme 9 de la critique) -/
+/- ### L'inégalité (★) (lemme 9 de la critique) -/
 
 /-- **(★)** : `X log X − C X + ∑_{x ∈ A_X} sm X x ≤ 2 log X · |A_X|` pour `X ≥ 3`. -/
 theorem etoile : ∃ C : ℝ, 0 ≤ C ∧ ∀ X : ℕ, 3 ≤ X →
