@@ -20,7 +20,7 @@ theorem Erdos372Project.erdos_372_official : type_of% Erdos372.erdos_372
 
 The statement is the one of [formal-conjectures](https://github.com/google-deepmind/formal-conjectures) (`FormalConjectures/ErdosProblems/372.lean`), where the problem is stated but left as `sorry`. The second theorem checks with `type_of%` that our statement has exactly its type; only the type is used. Both theorems, and the 43 other finished theorems listed in [`lean/Verify.lean`](lean/Verify.lean), depend only on the standard axioms `propext`, `Classical.choice` and `Quot.sound`.
 
-**Status.** The formal proof is complete and checked by the CI on every change. The mathematical argument has not yet been reviewed by a human expert.
+**Status.** The formal proof is complete and checked by the CI on every change. An independent audit of the formalization, by an AI model that took no part in the proof, is in [`AUDIT.md`](AUDIT.md): it found no defect affecting the theorem, and its first finding, the absence of a kernel re-check in the CI, is addressed by [`scripts/replay_kernel.sh`](scripts/replay_kernel.sh), now run by the CI. The mathematical argument has not yet been reviewed by a human expert.
 
 ## The proof in short
 
@@ -44,8 +44,10 @@ The complete argument, written step by step as a research article, is in [`docs/
 | [`lean/Erdos372/Blocks.lean`](lean/Erdos372/Blocks.lean) | Finite sets of primes  $q \equiv \pm 1 \pmod 8$  with  $\sum 1/q \ge 1$  | § 8 |
 | [`lean/Erdos372/Density.lean`](lean/Erdos372/Density.lean) | The density statement and the main theorem | § 9 |
 | [`lean/Verify.lean`](lean/Verify.lean) | `#print axioms` for the 45 finished theorems | |
-| [`scripts/`](scripts) | `check_axioms.sh` and the numerical checks `check_*.py` | |
+| [`lean/audit/`](lean/audit) | Lean files of the independent audit | |
+| [`scripts/`](scripts) | `check_axioms.sh`, `replay_kernel.sh`, the audit scripts `audit*.sh` and the numerical checks `check_*.py` | |
 | [`docs/`](docs) | The article (LaTeX source, BibTeX references and PDF) | |
+| [`AUDIT.md`](AUDIT.md) | Independent audit of the formalization (8 December 2026) | |
 
 ## How to verify
 
@@ -56,7 +58,10 @@ cd lean
 lake exe cache get                 # download the compiled Mathlib
 lake build                         # check the whole proof
 bash ../scripts/check_axioms.sh    # fails on sorry or on a non-standard axiom
+bash ../scripts/replay_kernel.sh   # replays every declaration in the Lean kernel (leanchecker)
 ```
+
+`#print axioms` only reads the declarations as they were added to the environment; `replay_kernel.sh` checks them all again in the kernel, which also catches a declaration added without the kernel check.
 
 Every statement was also tested numerically before it was formalized. The scripts need only Python 3:
 
@@ -64,7 +69,7 @@ Every statement was also tested numerically before it was formalized. The script
 for f in scripts/check_*.py; do python3 "$f" --quick; done   # drop --quick for the full ranges
 ```
 
-The [CI](.github/workflows/verification.yml) runs the build, the axiom check and the quick numerical checks on every push to `main` and on every pull request.
+The [CI](.github/workflows/verification.yml) runs the build, the axiom check, the kernel replay and the quick numerical checks on every push to `main` and on every pull request.
 
 To rebuild the article: `cd docs && latexmk -pdf erdos-372.tex`.
 
@@ -73,7 +78,8 @@ To rebuild the article: `cd docs && latexmk -pdf erdos-372.tex`.
 This project was carried out with Claude models (Anthropic), under the direction of Tristan Martin.
 
 - The proof in the family  $x^2 - 2$  was proposed by Claude Fable 5.2 (`claude-fable-5-2`, Anthropic API), in answers to prompts prepared by Tristan Martin; a second round of the same model critiqued it and proposed a formalization plan.
-- The Lean formalization, the numerical checks, the article and this README were written by Claude Opus 5.5 (`claude-opus-5-5`, claude.ai).
+- The Lean formalization, the numerical checks, the article and this README were written by Claude Opus 5.5 (`claude-opus-5-5`, claude.ai and Claude Code).
+- The audit in [`AUDIT.md`](AUDIT.md), with the files of [`lean/audit/`](lean/audit) and the scripts `scripts/audit*.sh`, was carried out by Claude Sonnet 5.5 (`claude-sonnet-5-5`, Claude Code), a model that took no part in the proof or its formalization, run as a separate agent without access to the conversations that produced the proof. It is independent of those conversations, not of the vendor: the three models are Anthropic's.
 - Nothing was accepted on a model's word: every statement was tested numerically, and the whole proof is checked by Lean. The statement itself comes from formal-conjectures and was written by humans.
 - Each pull request states the model, the effort, the role of the AI and how the result was checked. The research log and the registry of every AI contribution, with the cost of the API calls, are kept in the git history, at commit [`db7db4e`](https://github.com/tristan-mrtn/erdos-372/tree/db7db4eff87921044de64aaa50af632ec2ce1e8e/docs).
 
