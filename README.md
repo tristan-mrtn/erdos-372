@@ -45,7 +45,7 @@ The complete argument, written step by step as a research article, is in [`docs/
 | [`lean/Erdos372/Density.lean`](lean/Erdos372/Density.lean) | The density statement and the main theorem | § 9 |
 | [`lean/Verify.lean`](lean/Verify.lean) | `#print axioms` for the 45 finished theorems | |
 | [`scripts/`](scripts) | `check_axioms.sh` and the numerical checks `check_*.py` | |
-| [`docs/`](docs) | The article (LaTeX and PDF) | |
+| [`docs/`](docs) | The article (LaTeX source, BibTeX references and PDF) | |
 
 ## How to verify
 
@@ -79,30 +79,14 @@ This project was carried out with Claude models (Anthropic), under the direction
 
 ## References
 
-- P. Erdős and C. Pomerance, *On the largest prime factors of n and n+1*, Aequationes Math. 17 (1978), 311–321.
-- A. Balog, *On triplets with descending largest prime factors*, Studia Sci. Math. Hungar. 38 (2001), 45–50.
+- P. Erdős and C. Pomerance, [*On the largest prime factors of n and n+1*](https://doi.org/10.1007/BF01818569), Aequationes Math. 17 (1978), 311–321.
+- A. Balog, [*On triplets with descending largest prime factors*](https://doi.org/10.1556/sscmath.38.2001.1-4.3), Studia Sci. Math. Hungar. 38 (2001), 45–50.
 - [Erdős problem #372](https://www.erdosproblems.com/372).
-- The Formal Conjectures Authors, [*The Formal Conjectures Repository*](https://github.com/google-deepmind/formal-conjectures), 2025, and M. Firsching, P. Lezeau, S. Mercuri, M. Z. Horváth, Y. Dillies, C. Sönne, E. Wieser, F. Zhang, T. Hubert, B. Agüera y Arcas and P. Kohli, [*Formal Conjectures: An Open and Evolving Benchmark for Verified Discovery in Mathematics*](https://arxiv.org/abs/2605.13171v1), 2026. The statement of `erdos_372` comes from this repository; please cite it as its authors ask:
-
-  ```bibtex
-  @misc{FormalConjectures,
-    author       = {{The Formal Conjectures Authors}},
-    title        = {{T}he {F}ormal {C}onjectures {R}epository},
-    year         = {2025},
-    url          = {https://github.com/google-deepmind/formal-conjectures},
-  }
-
-  @article{FormalConjecturesPaper,
-    author = {Firsching, Moritz and Lezeau, Paul and Mercuri, Salvatore
-      and Horv{\'a}th, Mikl{\'o}s Z and Dillies, Ya{\"e}l and S{\"o}nne, Calle and Wieser, Eric and
-      Zhang, Fred and Hubert, Thomas and Ag{\"u}era y Arcas, Blaise and Kohli, Pushmeet},
-    title = {{F}ormal {C}onjectures: {A}n {O}pen and {E}volving {B}enchmark for {V}erified {D}iscovery in {M}athematics},
-    year = {2026},
-    url = {https://arxiv.org/abs/2605.13171v1},
-  }
-  ```
-
+- The Formal Conjectures Authors, [*The Formal Conjectures Repository*](https://github.com/google-deepmind/formal-conjectures), 2025. The statement of `erdos_372` comes from this repository.
+- M. Firsching, P. Lezeau, S. Mercuri, M. Z. Horváth, Y. Dillies, C. Sönne, E. Wieser, F. Zhang, T. Hubert, B. Agüera y Arcas and P. Kohli, [*Formal Conjectures: An Open and Evolving Benchmark for Verified Discovery in Mathematics*](https://arxiv.org/abs/2605.13171v1), 2026.
 - [Mathlib](https://github.com/leanprover-community/mathlib4), the Lean mathematical library.
+
+The references of the article, as BibTeX entries: [`docs/erdos-372.bib`](docs/erdos-372.bib).
 
 ## License
 

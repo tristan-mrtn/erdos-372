@@ -19,6 +19,20 @@ With `n = x² − 2`, we have `n + 1 = (x − 1)(x + 1)` and `n + 2 = x²`, henc
 Mertens for the primes `≡ ±1 (mod 8)` and a finite sieve). It is proved in `Density.lean`; here
 it is an argument of the theorem, not an axiom. The family `x² − 2` is Balog's (2001).
 
+## References
+
+The statement `Erdos372.erdos_372` imported here is the one of Formal Conjectures:
+
+* The Formal Conjectures Authors,
+  [*The Formal Conjectures Repository*](https://github.com/google-deepmind/formal-conjectures),
+  2025;
+* M. Firsching, P. Lezeau, S. Mercuri, M. Z. Horváth, Y. Dillies, C. Sönne, E. Wieser,
+  F. Zhang, T. Hubert, B. Agüera y Arcas and P. Kohli, *Formal Conjectures: An Open and
+  Evolving Benchmark for Verified Discovery in Mathematics*, 2026,
+  [arXiv:2605.13171](https://arxiv.org/abs/2605.13171v1).
+
+The other references of the article, among them Balog's paper, are in `docs/erdos-372.bib`.
+
 AI usage: statements and proofs written by Claude Opus 5.5 (`claude-opus-5-5`, claude.ai, effort
 set by the app), following the answers of Claude Fable 5.2 in round 1; checked by `lake build`
 and `#print axioms` in the CI. See the README.
