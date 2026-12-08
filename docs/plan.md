@@ -18,7 +18,7 @@ Proof of `erdos_372` from a hypothesis derived from Maynard's theorem on linear 
      - ~~3d, `Blocs.lean` (à la place de la dichotomie du lemme 11, #22)~~ fait, CI verte au premier essai : Σ_{d ≤ N} Λ(d)/d ≥ log N − 1 ; Σ 1/q ≥ 1/8 sur les q ≡ ±1 (mod 8) de ]N, N²] pour N assez grand (les puissances non premières y coûtent au plus 2(ψ − θ)(N²)/N ≤ 2C) ; par récurrence, un ensemble fini S de tels q > K avec Σ 1/q ≥ T ;
      - ~~3e, `Densite.lean` (#23)~~ fait, CI verte au premier essai : assemblage (|A| ≤ X/2 contredit (★) quand S a Σ 1/q ≥ 1 et log q > D pour tout q ∈ S), `HypDensite`, puis `erdos_372` sans hypothèse, contrôlé par `#print axioms` dans `lean/Verif.lean`.
 6. Toute idée prometteuse est d'abord testée numériquement, puis rédigée, puis formalisée.
-7. Cleanup (decided on 8 December 2026, after the complete proof), in four PRs specified in `CLAUDE.md`: ~~PR 1, removal of Track A and of the Fable material (#25)~~ done; PR 2, no warnings; PR 3, Lean code in English; PR 4, scripts, CI and documentation in English.
+7. Cleanup (decided on 8 December 2026, after the complete proof), in four PRs specified in `CLAUDE.md`: ~~PR 1, removal of Track A and of the Fable material (#25)~~ done; ~~PR 2, no warnings (#26)~~ done; PR 3, Lean code in English; PR 4, scripts, CI and documentation in English.
 
 ## Piste C : contribution
 Si une preuve inconditionnelle existe en Lean : PR vers google-deepmind/formal-conjectures (retirer le `sorry` de `erdos_372`).

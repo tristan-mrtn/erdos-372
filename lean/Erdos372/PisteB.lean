@@ -42,10 +42,7 @@ lemma maxPrimeFac_ne_succ {m : ℕ} (hm : 2 ≤ m) : maxPrimeFac m ≠ maxPrimeF
     rw [h]
     exact maxPrimeFac_dvd
   have h3 : maxPrimeFac m ∣ 1 := by
-    first
-    | exact (Nat.dvd_add_right h1).mp h2
-    | exact (Nat.dvd_add_iff_right h1).mpr h2
-    | simpa using Nat.dvd_sub' h2 h1
+    exact (Nat.dvd_add_right h1).mp h2
   exact hp.one_lt.ne' (Nat.dvd_one.mp h3)
 
 /-- Deux entiers consécutifs ne sont jamais tous deux des pics. -/
@@ -64,9 +61,7 @@ theorem triplet {x : ℕ} (hx : 3 ≤ x) (hpic : ¬ EstPic x)
       maxPrimeFac (x ^ 2 - 2 + 1) > maxPrimeFac (x ^ 2 - 2 + 2) := by
   have h1 : 1 ≤ x := by omega
   have h2 : 2 ≤ x ^ 2 := by
-    first
-    | nlinarith
-    | (have h9 := Nat.pow_le_pow_left hx 2; norm_num at h9; omega)
+    nlinarith
   have e1 : x ^ 2 - 2 + 1 = (x - 1) * (x + 1) := by
     zify [h1, h2]
     ring
@@ -98,7 +93,7 @@ dans `[1, X / 2]`. -/
 lemma existe_non_pic {A : Finset ℕ} {X : ℕ} (hA : ∀ x ∈ A, 3 ≤ x ∧ x ≤ X)
     (hcard : X < 2 * A.card) : ∃ x ∈ A, ¬ EstPic x := by
   by_contra hcon
-  push_neg at hcon
+  push Not at hcon
   have hmaps : ∀ x ∈ A, x / 2 ∈ Finset.Icc 1 (X / 2) := by
     intro x hx
     have hx' := hA x hx
@@ -116,9 +111,7 @@ lemma existe_non_pic {A : Finset ℕ} {X : ℕ} (hA : ∀ x ∈ A, 3 ≤ x ∧ x
       subst ha'
       exact pas_deux_pics_consecutifs b ⟨hcon b hb, hcon (b + 1) ha⟩
   have hle : A.card ≤ (Finset.Icc 1 (X / 2)).card := by
-    first
-    | exact Finset.card_le_card_of_injOn (fun x => x / 2) (fun x hx => hmaps x hx) hinj
-    | exact Finset.card_le_card_of_inj_on (fun x => x / 2) (fun x hx => hmaps x hx) hinj
+    exact Finset.card_le_card_of_injOn (fun x => x / 2) (fun x hx => hmaps x hx) hinj
   rw [Nat.card_Icc] at hle
   omega
 
