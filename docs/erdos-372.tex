@@ -80,7 +80,7 @@ holds for infinitely many $n$, adding that they might be overlooking a simple pr
 There are infinitely many integers $n \ge 1$ such that $P(n) > P(n+1) > P(n+2)$.
 \end{theorem}
 
-This article gives a self-contained, elementary proof of Theorem~\ref{thm:main}, and describes its complete formalization in the proof assistant Lean~4~\cite{Lean4} with the Mathlib library~\cite{Mathlib}. The formal statement is the one of the formal-conjectures project~\cite{FC}, where problem \#372 is stated but left without proof; our Lean theorem has exactly its type. The formal proof depends only on the three standard axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}.
+This article gives a self-contained, elementary proof of Theorem~\ref{thm:main}, and describes its complete formalization in the proof assistant Lean~4~\cite{Lean4} with the Mathlib library~\cite{Mathlib}. The formal statement is the one of the Formal Conjectures repository~\cite{FC, FCpaper}, where problem \#372 is stated but left without proof; our Lean theorem has exactly its type. The formal proof depends only on the three standard axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}.
 
 \subsection*{Strategy}
 We work in the family $n = x^2 - 2$, for which
@@ -581,7 +581,7 @@ With the constants above, $C_\star \approx 101.6$, $D \approx 1231$ and $X_0 \ge
 
 \section{The Lean formalization}\label{sec:lean}
 
-The formal proof uses Lean~4 (version 4.33.1), Mathlib (commit \lean{0df444a}) and formal-conjectures (commit \lean{599cfdf}), all pinned in the repository. It consists of about 2{,}100 lines in nine files, all in the namespace \lean{Erdos372Project}. The main theorem is stated as follows.
+The formal proof uses Lean~4 (version 4.33.1), Mathlib (commit \lean{0df444a}) and Formal Conjectures~\cite{FC, FCpaper} (commit \lean{599cfdf}), all pinned in the repository. It consists of about 2{,}100 lines in nine files, all in the namespace \lean{Erdos372Project}. The main theorem is stated as follows.
 
 \begin{lstlisting}
 theorem erdos_372 :
@@ -633,7 +633,7 @@ The solutions lie in the family $n = x^2 - 2$, the family used by Balog~\cite{Ba
 \subsection*{Use of AI}
 The proof in the family $x^2 - 2$ was proposed by the language model Claude Fable~5.2 (Anthropic), in answers to prompts prepared by the author; a second round of the same model criticized the proof and proposed a formalization plan. The Lean formalization, the numerical checks and this article were written by Claude Opus~5.5 (Anthropic), under the direction of the author. No step was accepted on the word of a model: each statement was tested numerically, and the complete proof is checked by Lean. The mathematical argument has not yet been reviewed by a human expert.
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{10}
 
 \bibitem{Bal01}
 A.~Balog, \emph{On triplets with descending largest prime factors}, Studia Sci. Math. Hungar. \textbf{38} (2001), 45--50.
@@ -642,7 +642,10 @@ A.~Balog, \emph{On triplets with descending largest prime factors}, Studia Sci. 
 P.~Erd\H{o}s and C.~Pomerance, \emph{On the largest prime factors of $n$ and $n+1$}, Aequationes Math. \textbf{17} (1978), 311--321.
 
 \bibitem{FC}
-Google DeepMind, \emph{Formal Conjectures}, \url{https://github.com/google-deepmind/formal-conjectures}.
+The Formal Conjectures Authors, \emph{The Formal Conjectures Repository}, 2025, \url{https://github.com/google-deepmind/formal-conjectures}.
+
+\bibitem{FCpaper}
+M.~Firsching, P.~Lezeau, S.~Mercuri, M.~Z.~Horv\'ath, Y.~Dillies, C.~S\"onne, E.~Wieser, F.~Zhang, T.~Hubert, B.~Ag\"uera y~Arcas and P.~Kohli, \emph{Formal Conjectures: An Open and Evolving Benchmark for Verified Discovery in Mathematics}, preprint (2026), \href{https://arxiv.org/abs/2605.13171v1}{arXiv:2605.13171}.
 
 \bibitem{Kim20}
 S.~Kim, \emph{Two remarks on the largest prime factors of $n$ and $n+1$}, J. Integer Seq. \textbf{23} (2020), Article 20.10.1.
