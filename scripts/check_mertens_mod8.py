@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Numerical check of step 2c: Mertens for the primes ≡ ±1 (mod 8), upper bound.
+"""Numerical check of Sections 4.3 and 4.4 of the article: Mertens for the primes ≡ ±1 (mod 8).
 
 Tests, before formalization, the statements of `lean/Erdos372/MertensMod8.lean`
 (χ = χ₈, Λ = von Mangoldt function, L(M) = Σ_{m ≤ M} χ(m)/m):
@@ -7,9 +7,9 @@ Tests, before formalization, the statements of `lean/Erdos372/MertensMod8.lean`
 1. convolution identity: Σ_{n ≤ N} χ(n) log n / n = Σ_{d ≤ N} χ(d) Λ(d)/d · L(⌊N/d⌋);
 2. |L(⌊N/d⌋) − L(N)| ≤ 2d/N for 1 ≤ d ≤ N;
 3. ψ(N) = Σ_{d ≤ N} Λ(d) ≤ (log 4 + 4) N (Mathlib's bound);
-4. lemma 5: |Σ_{d ≤ N} χ(d) Λ(d)/d| ≤ 3 (2 + 2 (log 4 + 4));
+4. Lemma 4.7: |Σ_{d ≤ N} χ(d) Λ(d)/d| ≤ 3 (2 + 2 (log 4 + 4));
 5. Mertens for Λ: Σ_{d ≤ N} Λ(d)/d ≤ log N + log 4 + 4;
-6. lemma 6: Σ_{d ≤ N} (1 + χ(d)) Λ(d)/d ≤ log N + 7 log 4 + 34, and the same bound for the
+6. Lemma 4.9: Σ_{d ≤ N} (1 + χ(d)) Λ(d)/d ≤ log N + 7 log 4 + 34, and the same bound for the
    sum over the primes only, Σ_{p ≤ N} (1 + χ(p)) log p / p.
 
 Also prints the values reached, to measure the margin of the (non-optimized) constants.
@@ -81,7 +81,7 @@ def main():
         U[n] = U[n - 1] + (1 + c) * lam[n] / n
         P[n] = P[n - 1] + ((1 + c) * math.log(n) / n if is_prime[n] else 0.0)
 
-    # 1. Convolution identity (lemma 4), on a sample of N.
+    # 1. Convolution identity (Lemma 4.6), on a sample of N.
     sample = sorted(set(range(1, 301)) | {1000, 4096, 10007, 65536, nmax})
     max_gap = 0.0
     for N in sample:
@@ -118,15 +118,15 @@ def main():
     assert p_max <= C_LEMMA6
     assert all(P[N] <= U[N] + 1e-12 for N in range(1, nmax + 1))
     print(f"3. max ψ(N)/N = {r_psi:.4f}, at N = {n_psi} (bound log 4 + 4 = {C_PSI:.4f})")
-    print(f"4. max |Σ χ(d)Λ(d)/d| = {s_max:.4f}, at N = {n_s} (bound of lemma 5: "
+    print(f"4. max |Σ χ(d)Λ(d)/d| = {s_max:.4f}, at N = {n_s} (bound of Lemma 4.7: "
           f"{C_LEMMA5:.2f}); value at N = {nmax}: {S[nmax]:.4f}")
     print(f"5. max (Σ Λ(d)/d − log N) = {a_max:.4f}, at N = {n_a} (bound log 4 + 4 = "
           f"{C_LAMBDA:.4f}); value at N = {nmax}: {A[nmax] - math.log(nmax):.4f}")
     print(f"6. max (Σ (1 + χ(d))Λ(d)/d − log N) = {u_max:.4f}, at N = {n_u}; over the primes "
-          f"only: {p_max:.4f}, at N = {n_p} (bound of lemma 6: {C_LEMMA6:.2f}); "
+          f"only: {p_max:.4f}, at N = {n_p} (bound of Lemma 4.9: {C_LEMMA6:.2f}); "
           f"values at N = {nmax}: {U[nmax] - math.log(nmax):.4f} and "
           f"{P[nmax] - math.log(nmax):.4f}")
-    print(f"OK: statements of step 2c checked for N ≤ {nmax}")
+    print(f"OK: statements of Sections 4.3 and 4.4 checked for N ≤ {nmax}")
 
 
 if __name__ == "__main__":

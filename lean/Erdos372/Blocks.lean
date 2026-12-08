@@ -3,16 +3,15 @@ import Erdos372.MertensMod8
 import Erdos372.ChebyshevStep
 
 /-!
-# Track B, step 3d: blocks of primes `q ≡ ±1 (mod 8)`
+# Blocks of primes `q ≡ ±1 (mod 8)` (Section 8 of the article)
 
-Instead of the dichotomy of lemma 11 of Fable's round 2 critique, we build directly, for every
-`K`, a finite set `S` of primes `q ≡ ±1 (mod 8)`, all `> K`, with `∑_{q ∈ S} 1/q ≥ 1` (this is
-what the sieve of step 3e needs).
+We build, for every `K`, a finite set `S` of primes `q ≡ ±1 (mod 8)`, all `> K`, with
+`∑_{q ∈ S} 1/q ≥ 1` (this is what the sieve of `Density.lean` needs).
 
 * `sum_vonMangoldt_div_ge`: `∑_{d ≤ N} Λ(d)/d ≥ log N − 1` (Mertens for `Λ`, lower bound:
   `log N! = ∑_{d ≤ N} Λ(d) ⌊N/d⌋ ≤ N ∑ Λ(d)/d` and Stirling);
 * `sum_block_ge`: `∑_{N < d ≤ N²} (1 + χ₈(d)) Λ(d)/d ≥ log N − (13 log 4 + 65)` (with the
-  previous lower bound, lemma 5 at `N²` and lemma 6 at `N`);
+  previous lower bound, Lemma 4.7 at `N²` and Lemma 4.9 at `N`);
 * `sum_block_le`: the same sum is at most `4 log N ∑_{q ∈ blockPrimes N} 1/q + 2B` if
   `ψ(N²) − θ(N²) ≤ B N`: a prime `q ≡ ±1 (mod 8)` of the block weighs at most `4 log N / q`, a
   prime `q ≡ ±3 (mod 8)` weighs nothing, and the prime powers that are not prime cost at most
@@ -25,7 +24,7 @@ Numerical check done beforehand: `scripts/check_blocks.py`.
 
 AI usage: statements and proofs written by Claude Opus 5.5 (`claude-opus-5-5`, claude.ai, effort
 set by the app), following the critique and the Lean plan of Claude Fable 5.2 (round 2); checked
-by `lake build` and `#print axioms` in the CI. See `docs/ai-usage.md`.
+by `lake build` and `#print axioms` in the CI. See the README.
 -/
 
 namespace Erdos372Project

@@ -1,54 +1,89 @@
-# Erdős #372 : P(n) > P(n+1) > P(n+2) une infinité de fois
+# Erdős problem #372 in Lean
 
-P(n) désigne le plus grand facteur premier de n. Erdős et Pomerance (1978) ont demandé s'il existe une infinité de n avec P(n) > P(n+1) > P(n+2), en ajoutant qu'ils passaient peut-être à côté d'une preuve simple. Balog (2001) a répondu oui, avec des méthodes de crible.
+[![Verification](https://github.com/tristan-mrtn/erdos-372/actions/workflows/verification.yml/badge.svg)](https://github.com/tristan-mrtn/erdos-372/actions/workflows/verification.yml)
 
-Énoncé Lean (formal-conjectures, `FormalConjectures/ErdosProblems/372.lean`, marqué `research solved` mais encore en `sorry`) :
+A complete Lean 4 formalization of an elementary proof that there are infinitely many integers $n$ with
+
+$$P(n) > P(n+1) > P(n+2),$$
+
+where $P(n)$ is the largest prime factor of $n$. Erdős and Pomerance asked this question in 1978 ([Erdős problem #372](https://www.erdosproblems.com/372)); Balog answered it in 2001 with sieve methods. The proof formalized here only uses Chebyshev-type and Mertens-type estimates, the supplementary law of quadratic reciprocity for 2 and the Chinese remainder theorem.
+
+## Main theorem
 
 ```lean
-theorem erdos_372 :
+theorem Erdos372Project.erdos_372 :
     {n : ℕ | Nat.maxPrimeFac n > Nat.maxPrimeFac (n + 1) ∧
       Nat.maxPrimeFac (n + 1) > Nat.maxPrimeFac (n + 2)}.Infinite
+
+theorem Erdos372Project.erdos_372_official : type_of% Erdos372.erdos_372
 ```
 
-## Objectifs
+The statement is the one of [formal-conjectures](https://github.com/google-deepmind/formal-conjectures) (`FormalConjectures/ErdosProblems/372.lean`), where the problem is stated but left as `sorry`. The second theorem checks with `type_of%` that our statement has exactly its type; only the type is used. Both theorems, and the 43 other finished theorems listed in [`lean/Verify.lean`](lean/Verify.lean), depend only on the standard axioms `propext`, `Classical.choice` and `Quot.sound`.
 
-| Piste | But | Statut |
+**Status.** The formal proof is complete and checked by the CI on every change. The mathematical argument has not yet been reviewed by a human expert.
+
+## The proof in short
+
+Take $n = x^2 - 2$, so that $n + 1 = (x-1)(x+1)$ and $n + 2 = x^2$. Call $x$ a *peak* if $P(x)$ is larger than both $P(x-1)$ and $P(x+1)$. If $x \ge 3$ is not a peak and $x^2 - 2$ has a prime factor larger than $x + 1$, then $n = x^2 - 2$ is a solution. Two peaks are never adjacent, so it is enough that, for all large $X$, more than half of the integers $x \in [3, X]$ have a prime factor of $x^2 - 2$ larger than $X + 1$.
+
+This density statement comes from Chebyshev's argument on $\prod_{x \le X} (x^2 - 2)$: the odd primes dividing some $x^2 - 2$ are the primes $p \equiv \pm 1 \pmod 8$, which carry only half of the usual weight in Mertens' theorem (with the character $\chi_8$ and finite sums only). A finite set $S$ of large primes $q \equiv \pm 1 \pmod 8$ with $\sum_{q \in S} 1/q \ge 1$, and a finite sieve by the Chinese remainder theorem, push the proportion strictly above one half. All constants are explicit.
+
+The complete argument, written step by step as a research article, is in [`docs/erdos-372.pdf`](docs/erdos-372.pdf) (LaTeX source: [`docs/erdos-372.tex`](docs/erdos-372.tex)). Each Lean file follows one section of the article.
+
+## Layout
+
+| Path | Content | Article |
 |---|---|---|
-| B | Chercher une preuve **élémentaire** (sans crible), la question d'Erdős et Pomerance | preuve trouvée dans la famille x² − 2 (Fable, tour 1), formalisée en Lean (#12 à #23) ; relecture humaine à faire |
-| C | Si B aboutit : preuve Lean **inconditionnelle** et PR vers formal-conjectures pour retirer le `sorry` | preuve Lean sans hypothèse : `Erdos372Project.erdos_372` (`lean/Erdos372/Density.lean`, #23) ; PR vers formal-conjectures à préparer |
+| [`lean/Erdos372/Reduction.lean`](lean/Erdos372/Reduction.lean) | Peaks, triplet lemma, reduction to a density statement | § 3 |
+| [`lean/Erdos372/Mertens.lean`](lean/Erdos372/Mertens.lean) | Mertens' first theorem, in elementary form | § 4.1 |
+| [`lean/Erdos372/Character.lean`](lean/Erdos372/Character.lean) | The character $\chi_8$, summation by parts, $L(N) \ge 1/3$ | § 4.2 |
+| [`lean/Erdos372/MertensMod8.lean`](lean/Erdos372/MertensMod8.lean) | Mertens-type bounds for the primes $p \equiv \pm 1 \pmod 8$ | § 4.3, 4.4 |
+| [`lean/Erdos372/Roots.lean`](lean/Erdos372/Roots.lean) | Roots of $x^2 \equiv 2$ modulo prime powers, local bound | § 5 |
+| [`lean/Erdos372/Sieve.lean`](lean/Erdos372/Sieve.lean) | Finite sieve by the Chinese remainder theorem | § 6 |
+| [`lean/Erdos372/ChebyshevStep.lean`](lean/Erdos372/ChebyshevStep.lean) | Smooth part of $x^2 - 2$ and the inequality $(\star)$ | § 7 |
+| [`lean/Erdos372/Blocks.lean`](lean/Erdos372/Blocks.lean) | Finite sets of primes $q \equiv \pm 1 \pmod 8$ with $\sum 1/q \ge 1$ | § 8 |
+| [`lean/Erdos372/Density.lean`](lean/Erdos372/Density.lean) | The density statement and the main theorem | § 9 |
+| [`lean/Verify.lean`](lean/Verify.lean) | `#print axioms` for the 45 finished theorems | |
+| [`scripts/`](scripts) | `check_axioms.sh` and the numerical checks `check_*.py` | |
+| [`docs/`](docs) | The article (LaTeX and PDF) | |
 
-Voir `docs/plan.md` pour le détail des étapes et `docs/etat-de-l-art.md` pour la bibliographie.
+## How to verify
 
-## Organisation
-
-- `main` reste toujours propre : tout passe par une branche et une pull request.
-- Une issue par tâche, liée à sa PR.
-- Toute preuve Lean est vérifiée par `lake build` et `#print axioms` (seulement `propext`, `Classical.choice`, `Quot.sound`).
-- Les commits sont au nom de Tristan Martin uniquement ; le rôle de l'IA est crédité dans les preuves et la documentation (voir ci-dessous).
-
-## Usage de l'IA
-
-Ce projet est mené avec l'aide de modèles Claude (Anthropic). En résumé :
-
-- **Claude Opus 5.5** (`claude-opus-5-5`) dans claude.ai, pour le pilotage, la bibliographie, les scripts et le Lean. L'effort y est réglé automatiquement par l'application, donc tout ce qui en sort est revérifié par Lean ou par un script.
-- **Claude Fable 5.2** (`claude-fable-5-2`) via l'API (Message Batches), pour les tentatives de preuve de la piste B, avec un effort fixé dans chaque requête : `high` pour explorer, `xhigh` pour développer et critiquer.
-- **Claude Code** (facultatif), avec modèle et effort fixés au lancement (`--model`, `--effort`).
-
-Le détail, les règles et le registre de chaque contribution sont dans [`docs/usage-ia.md`](docs/usage-ia.md). Chaque fichier de preuve et chaque PR indiquent le modèle, l'effort et le rôle de l'IA.
-
-## Arborescence
-
-```
-docs/      état de l'art, plan, notes de recherche
-lean/      projet Lean (dépend de formal-conjectures, commit épinglé)
-scripts/   vérifications numériques
-```
-
-## Vérifier
+The Lean project lives in [`lean/`](lean). It pins Lean 4.33.1 ([`lean/lean-toolchain`](lean/lean-toolchain)), Mathlib `0df444a` and formal-conjectures `599cfdf` ([`lean/lake-manifest.json`](lean/lake-manifest.json)). With [elan](https://github.com/leanprover/elan) installed:
 
 ```sh
-cd lean && lake exe cache get && lake build
-bash ../scripts/check_axioms.sh   # depuis lean/ : axiomes des théorèmes terminés
+cd lean
+lake exe cache get                 # download the compiled Mathlib
+lake build                         # check the whole proof
+bash ../scripts/check_axioms.sh    # fails on sorry or on a non-standard axiom
 ```
 
-La CI GitHub (`.github/workflows/verification.yml`) refait ces deux vérifications sur chaque PR. Les théorèmes déclarés terminés sont listés dans `lean/Verify.lean` : la CI échoue si l'un d'eux utilise `sorry` ou un axiome autre que `propext`, `Classical.choice` et `Quot.sound`.
+Every statement was also tested numerically before it was formalized. The scripts need only Python 3:
+
+```sh
+for f in scripts/check_*.py; do python3 "$f" --quick; done   # drop --quick for the full ranges
+```
+
+The [CI](.github/workflows/verification.yml) runs the build, the axiom check and the quick numerical checks on every push to `main` and on every pull request.
+
+To rebuild the article: `cd docs && latexmk -pdf erdos-372.tex`.
+
+## Use of AI
+
+This project was carried out with Claude models (Anthropic), under the direction of Tristan Martin.
+
+- The proof in the family $x^2 - 2$ was proposed by Claude Fable 5.2 (`claude-fable-5-2`, Anthropic API), in answers to prompts prepared by Tristan Martin; a second round of the same model critiqued it and proposed a formalization plan.
+- The Lean formalization, the numerical checks, the article and this README were written by Claude Opus 5.5 (`claude-opus-5-5`, claude.ai).
+- Nothing was accepted on a model's word: every statement was tested numerically, and the whole proof is checked by Lean. The statement itself comes from formal-conjectures and was written by humans.
+- Each pull request states the model, the effort, the role of the AI and how the result was checked. The research log and the registry of every AI contribution, with the cost of the API calls, are kept in the git history, at commit [`db7db4e`](https://github.com/tristan-mrtn/erdos-372/tree/db7db4eff87921044de64aaa50af632ec2ce1e8e/docs).
+
+## References
+
+- P. Erdős and C. Pomerance, *On the largest prime factors of n and n+1*, Aequationes Math. 17 (1978), 311–321.
+- A. Balog, *On triplets with descending largest prime factors*, Studia Sci. Math. Hungar. 38 (2001), 45–50.
+- [Erdős problem #372](https://www.erdosproblems.com/372) and its formal statement in [formal-conjectures](https://github.com/google-deepmind/formal-conjectures).
+- [Mathlib](https://github.com/leanprover-community/mathlib4), the Lean mathematical library.
+
+## License
+
+[Apache License 2.0](LICENSE).

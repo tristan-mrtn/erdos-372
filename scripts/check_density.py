@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Numerical check of step 3e: assembly of DensityHypothesis.
+"""Numerical check of Section 9 of the article: assembly of DensityHypothesis.
 
 Tests, before formalization, the ingredients of `lean/Erdos372/Density.lean`. Notation:
-f(x) = x² − 2, A = A_X = {x ∈ [3, X] : P(f(x)) > X + 1}, sm_X the smooth part of 3c, S a
+f(x) = x² − 2, A = A_X = {x ∈ [3, X] : P(f(x)) > X + 1}, sm_X the smooth part of Section 7, S a
 set of primes q ≡ ±1 (mod 8), A' = {x ∈ A : some q ∈ S divides f(x)},
-E = {x ∈ [3, X] : no q ∈ S divides f(x)} (the sieved set of 3b).
+E = {x ∈ [3, X] : no q ∈ S divides f(x)} (the sieved set of Section 6).
 
 1. certificate of the final contradiction (the one `linarith` must find): with
    a = |A|, a' = |A'|, e = |E|, L = log X, Σ = Σ_{x ∈ A} sm_X(x) and D = 12 C + 12, the sum
@@ -28,8 +28,8 @@ import sys
 
 LOG4 = math.log(4)
 C_PSI = LOG4 + 4
-C_SM = 1 + (7 * LOG4 + 34) + 4 * C_PSI + 2 * 3 * C_PSI   # constant of sum_sm_le (3c)
-C_STAR = C_SM + 3                                         # constant of star_inequality (3c)
+C_SM = 1 + (7 * LOG4 + 34) + 4 * C_PSI + 2 * 3 * C_PSI   # constant of sum_sm_le (Section 7)
+C_STAR = C_SM + 3                                         # constant of star_inequality (Section 7)
 
 
 def sieve(n):

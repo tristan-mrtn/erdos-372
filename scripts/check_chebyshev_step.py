@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Numerical check of step 3c: Chebyshev step on ∏ (x² − 2).
+"""Numerical check of Section 7 of the article: Chebyshev step on ∏ (x² − 2).
 
 Tests, before formalization, the statements of `lean/Erdos372/ChebyshevStep.lean`. Notation:
 f(x) = x² − 2, I = [3, X], A = {x ∈ I : P(f(x)) > X + 1}, Λ = von Mangoldt, χ = χ₈,
@@ -9,7 +9,7 @@ sm_X(x) = Σ_{d ∣ f(x)} g_X(d) ("smooth part": log f(x) minus the log p of the
 1. exchange of sums: Σ_{x ∈ I} sm_X(x) = Σ_{d ≤ X²} g_X(d) N_X(d);
 2. 0 ≤ sm_X(x) ≤ log f(x), with equality if x ∉ A, and log q ≤ sm_X(x) for every prime
    q ≤ X + 1 that divides f(x);
-3. upper bound (lemma 8 of the critique, version without the dichotomy):
+3. upper bound (Proposition 7.3):
    Σ_{d ≤ X+1} g N ≤ X (log(X + 1) + 7 log 4 + 34) + 2 (log 4 + 4)(X + 1),
    Σ_{X+1 < d ≤ X²} g N ≤ 2 (ψ(X²) − θ(X²)) ≤ 2 · 3 (log 4 + 4) · X (Mathlib's constant),
    hence Σ_{x ∈ I} sm_X(x) ≤ X log X + C X with C = 1 + 7 log 4 + 34 + 4 (log 4 + 4) + 6 (log 4 + 4);
@@ -28,7 +28,7 @@ import sys
 
 LOG4 = math.log(4)
 C_PSI = LOG4 + 4
-C_U = 7 * LOG4 + 34                # lemma 6 (#18)
+C_U = 7 * LOG4 + 34                # Lemma 4.9
 C_SQRT = 3 * C_PSI                 # ψ − θ ≤ C √x (Mathlib, psi_sub_theta_le_mul_sqrt)
 C_SM = 1 + C_U + 4 * C_PSI + 2 * C_SQRT
 C_STAR = C_SM + 3

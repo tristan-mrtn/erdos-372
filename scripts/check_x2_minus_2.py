@@ -1,4 +1,4 @@
-"""Track B: numerical check of the elementary proof proposed by Fable in round 1
+"""Numerical check of the elementary proof proposed by Claude Fable 5.2 in round 1
 (batch msgbatch_01WVAqFMQ3z7Etdihiz7tfe1, answers t1, t2, t4 and t5).
 
 Family: n = x² − 2, n + 1 = (x − 1)(x + 1), n + 2 = x² (Balog's family, 2001).

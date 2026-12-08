@@ -1,9 +1,9 @@
 import Mathlib
 
 /-!
-# Track B, step 2a: Mertens' first theorem (elementary form)
+# Mertens' first theorem (elementary form) (Section 4.1 of the article)
 
-Not in Mathlib v4.33.1. We prove the two inequalities needed later:
+Not in Mathlib v4.33.1. We prove the two inequalities:
 
 * `mertens_upper`: `∑_{p ≤ n} log p / p ≤ log n + log 4` for every `n`;
 * `mertens_lower_pred`: `log n − 1 ≤ ∑_{p ≤ n} log p / (p − 1)` for `n ≥ 1`.
@@ -15,7 +15,7 @@ Classical proof from `log n! = ∑_{p ≤ n} v_p(n!) log p`:
   give the lower bound.
 
 AI usage: statements and proofs written by Claude Opus 5.5 (`claude-opus-5-5`, claude.ai, effort
-set by the app); checked by `lake build` and `#print axioms` in the CI. See `docs/ai-usage.md`.
+set by the app); checked by `lake build` and `#print axioms` in the CI. See the README.
 -/
 
 namespace Erdos372Project

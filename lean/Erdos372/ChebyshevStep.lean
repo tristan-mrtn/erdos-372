@@ -4,18 +4,18 @@ import Erdos372.MertensMod8
 import Erdos372.Roots
 
 /-!
-# Track B, step 3c: Chebyshev step on `∏ (x² − 2)` (lemmas 2, 8 and 9 of the critique)
+# Chebyshev step on `∏ (x² − 2)` (Section 7 of the article)
 
 Notation: `f(x) = x² − 2`, `I = [3, X]`, `A_X = {x ∈ I : P(f(x)) > X + 1}` (`setA X`, the set of
-`DensityHypothesis`), `N_X(d) = #{x ∈ I : d ∣ f(x)}` (`rootsUpTo X d`, step 3a).
+`DensityHypothesis`), `N_X(d) = #{x ∈ I : d ∣ f(x)}` (`rootsUpTo X d`, `Roots.lean`).
 
 * `smoothWeight X d = Λ(d)` if `d ≤ X + 1` or `d` is not prime, `0` otherwise; the smooth part
   `sm X x = ∑_{d ∣ f(x)} smoothWeight X d` is the logarithm of the part of `f(x)` made of the
   primes `≤ X + 1`: `sm_le_log` (`sm ≤ log f(x)`), `sm_eq_log` (equality if `x ∉ A_X`),
   `log_le_sm` (`log q ≤ sm` for every prime `q ≤ X + 1` that divides `f(x)`);
 * `sum_sm_eq`: `∑_{x ∈ I} sm X x = ∑_{d ≤ X²} smoothWeight X d · N_X(d)` (exchange of sums);
-* `sum_sm_le`: `∑_{x ∈ I} sm X x ≤ X log X + C X`. For `d ≤ X + 1`, local bound of step 3a and
-  lemma 6 (#18); for `d > X + 1`, `d` is not prime, `N_X(d) ≤ 2` and
+* `sum_sm_le`: `∑_{x ∈ I} sm X x ≤ X log X + C X`. For `d ≤ X + 1`, the local bound of `Roots.lean`
+  and Lemma 4.9; for `d > X + 1`, `d` is not prime, `N_X(d) ≤ 2` and
   `∑_{d ≤ X², d not prime} Λ(d) = ψ(X²) − θ(X²) ≤ C X` (Mathlib);
 * `sum_log_ge`: `∑_{x ∈ I} log f(x) ≥ 2 X log X − 3 X` (`f(x) ≥ x²/2`, Stirling's lower bound);
 * `star_inequality` (★): `X log X − C X + ∑_{x ∈ A_X} sm X x ≤ 2 log X · |A_X|`.
@@ -24,7 +24,7 @@ Numerical check done beforehand: `scripts/check_chebyshev_step.py`.
 
 AI usage: statements and proofs written by Claude Opus 5.5 (`claude-opus-5-5`, claude.ai, effort
 set by the app), following the critique and the Lean plan of Claude Fable 5.2 (round 2); checked
-by `lake build` and `#print axioms` in the CI. See `docs/ai-usage.md`.
+by `lake build` and `#print axioms` in the CI. See the README.
 -/
 
 namespace Erdos372Project
@@ -123,9 +123,9 @@ lemma sum_sm_eq (X : ℕ) :
         refine sum_congr rfl fun d _ => ?_
         rw [← sum_filter, sum_const, nsmul_eq_mul, mul_comm, rootsUpTo]
 
-/- ### Upper bound for `∑ sm` (lemma 8 of the critique) -/
+/- ### Upper bound for `∑ sm` (Proposition 7.3) -/
 
-/-- **Lemma 8**: `∑_{x ∈ [3, X]} sm X x ≤ X log X + C X`. -/
+/-- **Proposition 7.3**: `∑_{x ∈ [3, X]} sm X x ≤ X log X + C X`. -/
 theorem sum_sm_le : ∃ C : ℝ, ∀ X : ℕ, 3 ≤ X →
     ∑ x ∈ Icc 3 X, sm X x ≤ X * Real.log X + C * X := by
   obtain ⟨C₁, hC₁⟩ := Chebyshev.psi_sub_theta_le_mul_sqrt
@@ -134,7 +134,7 @@ theorem sum_sm_le : ∃ C : ℝ, ∀ X : ℕ, 3 ≤ X →
   have hX1 : X + 1 ≤ X ^ 2 := by nlinarith
   have hlog4 : 0 ≤ Real.log 4 := Real.log_nonneg (by norm_num)
   rw [sum_sm_eq, ← sum_Ioc_consecutive _ (Nat.zero_le (X + 1)) hX1]
-  -- (1) the `d ≤ X + 1`: local bound and lemma 6
+  -- (1) the `d ≤ X + 1`: local bound and Lemma 4.9
   have h1 : ∑ d ∈ Ioc 0 (X + 1), smoothWeight X d * (rootsUpTo X d).card
       ≤ X * (Real.log ((X + 1 : ℕ) : ℝ) + (7 * Real.log 4 + 34))
         + 2 * ((Real.log 4 + 4) * ((X + 1 : ℕ) : ℝ)) := by
@@ -291,7 +291,7 @@ lemma sum_log_ge {X : ℕ} (hX : 3 ≤ X) :
   have hXlog2 : (X : ℝ) * Real.log 2 ≤ X * 1 := mul_le_mul_of_nonneg_left hlog2 hX0.le
   linarith
 
-/- ### The inequality (★) (lemma 9 of the critique) -/
+/- ### The inequality (★) (Proposition 7.5) -/
 
 /-- **(★)**: `X log X − C X + ∑_{x ∈ A_X} sm X x ≤ 2 log X · |A_X|` for `X ≥ 3`. -/
 theorem star_inequality : ∃ C : ℝ, 0 ≤ C ∧ ∀ X : ℕ, 3 ≤ X →

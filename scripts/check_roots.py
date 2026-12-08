@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Numerical check of step 3a: roots of x² ≡ 2 modulo p^j.
+"""Numerical check of Section 5 of the article: roots of x² ≡ 2 modulo p^j.
 
 Tests, before formalization, the statements of `lean/Erdos372/Roots.lean`, with
 N_X(d) = #{x ∈ [3, X] : d ∣ x² − 2}, χ = χ₈ and Λ the von Mangoldt function:
@@ -14,7 +14,7 @@ N_X(d) = #{x ∈ [3, X] : d ∣ x² − 2}, χ = χ₈ and Λ the von Mangoldt f
    N_X(2^j) = 0 for j ≥ 2; in particular N_X(d) ≤ 2 if d > X;
 5. local bound: Λ(d) N_X(d) ≤ (1 + χ(d)) Λ(d) (X/d + 1) for every d ≥ 1;
 6. if q ≡ ±1 (mod 8) is prime, r² ≡ 2 (mod q) has exactly two solutions in [0, q),
-   so at most q − 2 residues are not roots (used by the sieve, step 3b).
+   so at most q − 2 residues are not roots (used by the sieve, Section 6).
 
 Statements 4 and 5 are tested for every X ≤ X_max and every prime power d (only the values
 of d that divide some x² − 2 with x ≤ X can break the inequality, and the right-hand side

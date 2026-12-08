@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Numerical check of step 3b: finite sieve by the Chinese remainder theorem.
+"""Numerical check of Section 6 of the article: finite sieve by the Chinese remainder theorem.
 
 Tests, before formalization, the statements of `lean/Erdos372/Sieve.lean`. For a finite set S
 of primes q ≡ ±1 (mod 8), with Q = ∏_{q ∈ S} q:

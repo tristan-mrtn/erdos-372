@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Numerical check of step 3d: blocks of primes q ≡ ±1 (mod 8).
+"""Numerical check of Section 8 of the article: blocks of primes q ≡ ±1 (mod 8).
 
 Tests, before formalization, the statements of `lean/Erdos372/Blocks.lean`. Notation: Λ = von
 Mangoldt, χ = χ₈, F(d) = (1 + χ(d)) Λ(d)/d, block(N) = {q prime : N < q ≤ N², q ≡ ±1 (mod 8)}.
@@ -28,8 +28,8 @@ import sys
 
 LOG4 = math.log(4)
 C_PSI = LOG4 + 4                   # ψ(x) ≤ (log 4 + 4) x (Mathlib)
-B_CHI = 3 * (2 + 2 * C_PSI)        # lemma 5 (#18): |Σ χ Λ/d| ≤ B_CHI
-C_U = 7 * LOG4 + 34                # lemma 6 (#18)
+B_CHI = 3 * (2 + 2 * C_PSI)        # Lemma 4.7: |Σ χ Λ/d| ≤ B_CHI
+C_U = 7 * LOG4 + 34                # Lemma 4.9
 C_0 = 13 * LOG4 + 65               # lower bound on a block
 B_SQRT = 3 * C_PSI                 # ψ − θ ≤ B √x (constant of Mathlib's proof)
 EPS = 1e-9

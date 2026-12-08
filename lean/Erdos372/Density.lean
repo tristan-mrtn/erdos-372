@@ -5,9 +5,9 @@ import Erdos372.ChebyshevStep
 import Erdos372.Blocks
 
 /-!
-# Track B, step 3e: `DensityHypothesis`, then `erdos_372` without hypothesis
+# `DensityHypothesis`, then `erdos_372` without hypothesis (Section 9 of the article)
 
-Assembly of steps 3a to 3d. Let `C` be the constant of (★) (`star_inequality`), `D = 12 C + 12`,
+Assembly of the previous files. Let `C` be the constant of (★) (`star_inequality`), `D = 12 C + 12`,
 and `S` a finite set of primes `q ≡ ±1 (mod 8)`, all `> e^D`, with `∑_{q ∈ S} 1/q ≥ 1`
 (`exists_primeSet`). For `X` large enough (`X ≥ max S`, `X ≥ 12 ∏_{q ∈ S} q`, `log X ≥ D/2`),
 assume `2 |A_X| ≤ X`, where `A_X = {x ∈ [3, X] : P(x² − 2) > X + 1}`:
@@ -18,14 +18,14 @@ assume `2 |A_X| ≤ X`, where `A_X = {x ∈ [3, X] : P(x² − 2) > X + 1}`:
 * (★) then gives `X log X − C X + D (|A_X| − 5X/12) ≤ 2 log X · |A_X|`, hence `D ≤ 12 C`:
   contradiction.
 
-Hence `DensityHypothesis`, then `erdos_372` without hypothesis by the reduction of step 1
+Hence `DensityHypothesis`, then `erdos_372` without hypothesis by the reduction of `Reduction.lean`
 (`erdos_372_of_densityHypothesis`), also with the exact type of `Erdos372.erdos_372`.
 
 Numerical check done beforehand: `scripts/check_density.py`.
 
 AI usage: statements and proofs written by Claude Opus 5.5 (`claude-opus-5-5`, claude.ai, effort
 set by the app), following the critique and the Lean plan of Claude Fable 5.2 (round 2); checked
-by `lake build` and `#print axioms` in the CI. See `docs/ai-usage.md`.
+by `lake build` and `#print axioms` in the CI. See the README.
 -/
 
 namespace Erdos372Project
