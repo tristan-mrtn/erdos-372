@@ -15,11 +15,11 @@ For a finite set `S` of primes `q ≡ ±1 (mod 8)`, with product `Q = ∏_{q ∈
 * `card_sieve_le_real`: the same quantity is `≤ X ∏ (1 − 2/q) + Q`;
 * `prod_one_sub_le_exp`: `∏ (1 − 2/q) ≤ exp(−2 ∑ 1/q)`, hence `card_sieve_le_exp`.
 
-Numerical check done beforehand: `scripts/verifie_crible.py`.
+Numerical check done beforehand: `scripts/check_sieve.py`.
 
 AI usage: statements and proofs written by Claude Opus 5.5 (`claude-opus-5-5`, claude.ai, effort
 set by the app), following the critique and the Lean plan of Claude Fable 5.2 (round 2); checked
-by `lake build` and `#print axioms` in the CI. See `docs/usage-ia.md`.
+by `lake build` and `#print axioms` in the CI. See `docs/ai-usage.md`.
 -/
 
 namespace Erdos372Project

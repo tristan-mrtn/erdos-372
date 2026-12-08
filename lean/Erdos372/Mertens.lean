@@ -15,7 +15,7 @@ Classical proof from `log n! = ∑_{p ≤ n} v_p(n!) log p`:
   give the lower bound.
 
 AI usage: statements and proofs written by Claude Opus 5.5 (`claude-opus-5-5`, claude.ai, effort
-set by the app); checked by `lake build` and `#print axioms` in the CI. See `docs/usage-ia.md`.
+set by the app); checked by `lake build` and `#print axioms` in the CI. See `docs/ai-usage.md`.
 -/
 
 namespace Erdos372Project

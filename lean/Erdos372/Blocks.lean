@@ -21,11 +21,11 @@ what the sieve of step 3e needs).
   `ψ(x) − θ(x) ≤ C √x`);
 * `exists_primeSet`: by induction, successive disjoint blocks give the set `S`.
 
-Numerical check done beforehand: `scripts/verifie_blocs.py`.
+Numerical check done beforehand: `scripts/check_blocks.py`.
 
 AI usage: statements and proofs written by Claude Opus 5.5 (`claude-opus-5-5`, claude.ai, effort
 set by the app), following the critique and the Lean plan of Claude Fable 5.2 (round 2); checked
-by `lake build` and `#print axioms` in the CI. See `docs/usage-ia.md`.
+by `lake build` and `#print axioms` in the CI. See `docs/ai-usage.md`.
 -/
 
 namespace Erdos372Project

@@ -17,7 +17,7 @@ entirely with finite sums:
 
 AI usage: statements and proofs written by Claude Opus 5.5 (`claude-opus-5-5`, claude.ai, effort
 set by the app), following the plan of Claude Fable 5.2 (round 2); checked by `lake build` and
-`#print axioms` in the CI. See `docs/usage-ia.md`.
+`#print axioms` in the CI. See `docs/ai-usage.md`.
 -/
 
 namespace Erdos372Project

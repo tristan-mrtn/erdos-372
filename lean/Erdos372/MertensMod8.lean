@@ -21,11 +21,11 @@ function `Λ` (`ArithmeticFunction.vonMangoldt`):
   weight `1 + χ₈(p)` is `2` if `p ≡ ±1 (mod 8)`, `0` if `p ≡ ±3 (mod 8)` and `1` for `p = 2`.
 
 The constants are not optimized: only their independence of `N` matters. Numerical check done
-beforehand: `scripts/verifie_mertens_mod8.py`.
+beforehand: `scripts/check_mertens_mod8.py`.
 
 AI usage: statements and proofs written by Claude Opus 5.5 (`claude-opus-5-5`, claude.ai, effort
 set by the app), following the critique of Claude Fable 5.2 (round 2); checked by `lake build`
-and `#print axioms` in the CI. See `docs/usage-ia.md`.
+and `#print axioms` in the CI. See `docs/ai-usage.md`.
 -/
 
 namespace Erdos372Project

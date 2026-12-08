@@ -21,11 +21,11 @@ assume `2 |A_X| ≤ X`, where `A_X = {x ∈ [3, X] : P(x² − 2) > X + 1}`:
 Hence `DensityHypothesis`, then `erdos_372` without hypothesis by the reduction of step 1
 (`erdos_372_of_densityHypothesis`), also with the exact type of `Erdos372.erdos_372`.
 
-Numerical check done beforehand: `scripts/verifie_densite.py`.
+Numerical check done beforehand: `scripts/check_density.py`.
 
 AI usage: statements and proofs written by Claude Opus 5.5 (`claude-opus-5-5`, claude.ai, effort
 set by the app), following the critique and the Lean plan of Claude Fable 5.2 (round 2); checked
-by `lake build` and `#print axioms` in the CI. See `docs/usage-ia.md`.
+by `lake build` and `#print axioms` in the CI. See `docs/ai-usage.md`.
 -/
 
 namespace Erdos372Project

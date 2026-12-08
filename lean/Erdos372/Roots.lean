@@ -21,11 +21,11 @@ cardinality `N_X(d)`:
 * `card_nonRoots_le` (for the sieve): if `q ≡ ±1 (mod 8)` is prime, at most `q − 2` residues
   `r ∈ [0, q)` satisfy `r² ≢ 2 (mod q)`.
 
-Numerical check done beforehand: `scripts/verifie_racines.py`.
+Numerical check done beforehand: `scripts/check_roots.py`.
 
 AI usage: statements and proofs written by Claude Opus 5.5 (`claude-opus-5-5`, claude.ai, effort
 set by the app), following the critique of Claude Fable 5.2 (round 2); checked by `lake build`
-and `#print axioms` in the CI. See `docs/usage-ia.md`.
+and `#print axioms` in the CI. See `docs/ai-usage.md`.
 -/
 
 namespace Erdos372Project

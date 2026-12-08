@@ -22,7 +22,7 @@ axiom. The family `x² − 2` is Balog's (2001).
 
 AI usage: statements and proofs written by Claude Opus 5.5 (`claude-opus-5-5`, claude.ai, effort
 set by the app), following the answers of Claude Fable 5.2 in round 1; checked by `lake build`
-and `#print axioms` in the CI. See `docs/usage-ia.md`.
+and `#print axioms` in the CI. See `docs/ai-usage.md`.
 -/
 
 namespace Erdos372Project
@@ -118,7 +118,7 @@ lemma exists_not_isPeak {A : Finset ℕ} {X : ℕ} (hA : ∀ x ∈ A, 3 ≤ x �
 /-- **Analytic hypothesis of Track B**: for infinitely many `X`, more than half of the
 integers `x ∈ [3, X]` have a prime factor of `x² − 2` larger than `X + 1`.
 Numerically, the proportion is about `0.70` for `X` from `10³` to `10⁶`
-(`scripts/verifie_m2_moins_2.py`). -/
+(`scripts/check_x2_minus_2.py`). -/
 def DensityHypothesis : Prop :=
   ∀ N : ℕ, ∃ X ≥ N,
     X < 2 * ((Finset.Icc 3 X).filter (fun x => X + 1 < maxPrimeFac (x ^ 2 - 2))).card

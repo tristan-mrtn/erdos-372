@@ -20,11 +20,11 @@ Notation: `f(x) = x² − 2`, `I = [3, X]`, `A_X = {x ∈ I : P(f(x)) > X + 1}` 
 * `sum_log_ge`: `∑_{x ∈ I} log f(x) ≥ 2 X log X − 3 X` (`f(x) ≥ x²/2`, Stirling's lower bound);
 * `star_inequality` (★): `X log X − C X + ∑_{x ∈ A_X} sm X x ≤ 2 log X · |A_X|`.
 
-Numerical check done beforehand: `scripts/verifie_tchebychev.py`.
+Numerical check done beforehand: `scripts/check_chebyshev_step.py`.
 
 AI usage: statements and proofs written by Claude Opus 5.5 (`claude-opus-5-5`, claude.ai, effort
 set by the app), following the critique and the Lean plan of Claude Fable 5.2 (round 2); checked
-by `lake build` and `#print axioms` in the CI. See `docs/usage-ia.md`.
+by `lake build` and `#print axioms` in the CI. See `docs/ai-usage.md`.
 -/
 
 namespace Erdos372Project
