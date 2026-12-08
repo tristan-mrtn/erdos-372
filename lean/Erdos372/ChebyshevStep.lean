@@ -1,68 +1,68 @@
 import Mathlib
-import Erdos372.PisteB
+import Erdos372.Reduction
 import Erdos372.MertensMod8
-import Erdos372.Racines
+import Erdos372.Roots
 
 /-!
-# Piste B, étape 3c : étape de Tchebychev sur `∏ (x² − 2)` (lemmes 2, 8 et 9 de la critique)
+# Track B, step 3c: Chebyshev step on `∏ (x² − 2)` (lemmas 2, 8 and 9 of the critique)
 
-Notations : `f(x) = x² − 2`, `I = [3, X]`, `A_X = {x ∈ I : P(f(x)) > X + 1}` (`ensA X`, l'ensemble
-de `HypDensite`), `N_X(d) = #{x ∈ I : d ∣ f(x)}` (`racines X d`, étape 3a).
+Notation: `f(x) = x² − 2`, `I = [3, X]`, `A_X = {x ∈ I : P(f(x)) > X + 1}` (`setA X`, the set of
+`DensityHypothesis`), `N_X(d) = #{x ∈ I : d ∣ f(x)}` (`rootsUpTo X d`, step 3a).
 
-* `poidsLisse X d = Λ(d)` si `d ≤ X + 1` ou si `d` n'est pas premier, `0` sinon ; la partie
-  lisse `sm X x = ∑_{d ∣ f(x)} poidsLisse X d` est le logarithme de la part de `f(x)` faite des
-  premiers `≤ X + 1` : `sm_le_log` (`sm ≤ log f(x)`), `sm_eq_log` (égalité si `x ∉ A_X`),
-  `log_le_sm` (`log q ≤ sm` pour tout premier `q ≤ X + 1` qui divise `f(x)`) ;
-* `sum_sm_eq` : `∑_{x ∈ I} sm X x = ∑_{d ≤ X²} poidsLisse X d · N_X(d)` (échange de sommes) ;
-* `sum_sm_le` : `∑_{x ∈ I} sm X x ≤ X log X + C X`. Pour `d ≤ X + 1`, majoration locale de
-  l'étape 3a et lemme 6 (#18) ; pour `d > X + 1`, `d` n'est pas premier, `N_X(d) ≤ 2` et
-  `∑_{d ≤ X², d non premier} Λ(d) = ψ(X²) − θ(X²) ≤ C X` (Mathlib) ;
-* `sum_log_ge` : `∑_{x ∈ I} log f(x) ≥ 2 X log X − 3 X` (`f(x) ≥ x²/2`, minoration de Stirling) ;
-* `etoile` (★) : `X log X − C X + ∑_{x ∈ A_X} sm X x ≤ 2 log X · |A_X|`.
+* `smoothWeight X d = Λ(d)` if `d ≤ X + 1` or `d` is not prime, `0` otherwise; the smooth part
+  `sm X x = ∑_{d ∣ f(x)} smoothWeight X d` is the logarithm of the part of `f(x)` made of the
+  primes `≤ X + 1`: `sm_le_log` (`sm ≤ log f(x)`), `sm_eq_log` (equality if `x ∉ A_X`),
+  `log_le_sm` (`log q ≤ sm` for every prime `q ≤ X + 1` that divides `f(x)`);
+* `sum_sm_eq`: `∑_{x ∈ I} sm X x = ∑_{d ≤ X²} smoothWeight X d · N_X(d)` (exchange of sums);
+* `sum_sm_le`: `∑_{x ∈ I} sm X x ≤ X log X + C X`. For `d ≤ X + 1`, local bound of step 3a and
+  lemma 6 (#18); for `d > X + 1`, `d` is not prime, `N_X(d) ≤ 2` and
+  `∑_{d ≤ X², d not prime} Λ(d) = ψ(X²) − θ(X²) ≤ C X` (Mathlib);
+* `sum_log_ge`: `∑_{x ∈ I} log f(x) ≥ 2 X log X − 3 X` (`f(x) ≥ x²/2`, Stirling's lower bound);
+* `star_inequality` (★): `X log X − C X + ∑_{x ∈ A_X} sm X x ≤ 2 log X · |A_X|`.
 
-Vérification numérique préalable : `scripts/verifie_tchebychev.py`.
+Numerical check done beforehand: `scripts/verifie_tchebychev.py`.
 
-Usage de l'IA : énoncés et preuves rédigés par Claude Opus 5.5 (`claude-opus-5-5`, claude.ai,
-effort réglé par l'application), d'après la critique et le plan Lean de Claude Fable 5.2
-(tour 2) ; vérifiés par `lake build` et `#print axioms` dans la CI. Voir `docs/usage-ia.md`.
+AI usage: statements and proofs written by Claude Opus 5.5 (`claude-opus-5-5`, claude.ai, effort
+set by the app), following the critique and the Lean plan of Claude Fable 5.2 (round 2); checked
+by `lake build` and `#print axioms` in the CI. See `docs/usage-ia.md`.
 -/
 
-namespace Erdos372Projet
+namespace Erdos372Project
 
 open Finset
 open scoped ArithmeticFunction.vonMangoldt
 
-/- ### La partie lisse -/
+/- ### The smooth part -/
 
-/-- Poids de `d` dans la partie lisse : `Λ(d)` si `d ≤ X + 1` ou si `d` n'est pas premier. -/
-noncomputable def poidsLisse (X d : ℕ) : ℝ := if d ≤ X + 1 ∨ ¬ d.Prime then Λ d else 0
+/-- Weight of `d` in the smooth part: `Λ(d)` if `d ≤ X + 1` or `d` is not prime. -/
+noncomputable def smoothWeight (X d : ℕ) : ℝ := if d ≤ X + 1 ∨ ¬ d.Prime then Λ d else 0
 
-/-- Partie lisse de `x² − 2`, en logarithme : `∑_{d ∣ x² − 2} poidsLisse X d`. -/
-noncomputable def sm (X x : ℕ) : ℝ := ∑ d ∈ (x ^ 2 - 2).divisors, poidsLisse X d
+/-- Smooth part of `x² − 2`, as a logarithm: `∑_{d ∣ x² − 2} smoothWeight X d`. -/
+noncomputable def sm (X x : ℕ) : ℝ := ∑ d ∈ (x ^ 2 - 2).divisors, smoothWeight X d
 
-/-- `A_X = {x ∈ [3, X] : P(x² − 2) > X + 1}`, l'ensemble de `HypDensite`. -/
-def ensA (X : ℕ) : Finset ℕ := (Icc 3 X).filter (fun x => X + 1 < Nat.maxPrimeFac (x ^ 2 - 2))
+/-- `A_X = {x ∈ [3, X] : P(x² − 2) > X + 1}`, the set of `DensityHypothesis`. -/
+def setA (X : ℕ) : Finset ℕ := (Icc 3 X).filter (fun x => X + 1 < Nat.maxPrimeFac (x ^ 2 - 2))
 
-lemma poidsLisse_nonneg (X d : ℕ) : 0 ≤ poidsLisse X d := by
-  unfold poidsLisse
+lemma smoothWeight_nonneg (X d : ℕ) : 0 ≤ smoothWeight X d := by
+  unfold smoothWeight
   split_ifs
   · exact ArithmeticFunction.vonMangoldt_nonneg
   · exact le_refl 0
 
-lemma poidsLisse_le (X d : ℕ) : poidsLisse X d ≤ Λ d := by
-  unfold poidsLisse
+lemma smoothWeight_le (X d : ℕ) : smoothWeight X d ≤ Λ d := by
+  unfold smoothWeight
   split_ifs
   · exact le_refl _
   · exact ArithmeticFunction.vonMangoldt_nonneg
 
-lemma sm_nonneg (X x : ℕ) : 0 ≤ sm X x := sum_nonneg fun d _ => poidsLisse_nonneg X d
+lemma sm_nonneg (X x : ℕ) : 0 ≤ sm X x := sum_nonneg fun d _ => smoothWeight_nonneg X d
 
-/-- `sm X x ≤ log (x² − 2)`, car `∑_{d ∣ n} Λ(d) = log n`. -/
+/-- `sm X x ≤ log (x² − 2)`, since `∑_{d ∣ n} Λ(d) = log n`. -/
 lemma sm_le_log (X x : ℕ) : sm X x ≤ Real.log ((x ^ 2 - 2 : ℕ) : ℝ) := by
   rw [sm, ← ArithmeticFunction.vonMangoldt_sum]
-  exact sum_le_sum fun d _ => poidsLisse_le X d
+  exact sum_le_sum fun d _ => smoothWeight_le X d
 
-/-- Si `P(x² − 2) ≤ X + 1`, la partie lisse est tout `log (x² − 2)`. -/
+/-- If `P(x² − 2) ≤ X + 1`, the smooth part is the whole of `log (x² − 2)`. -/
 lemma sm_eq_log {X x : ℕ} (hx : 2 ≤ x) (h : ¬ X + 1 < Nat.maxPrimeFac (x ^ 2 - 2)) :
     sm X x = Real.log ((x ^ 2 - 2 : ℕ) : ℝ) := by
   have h4 : 4 ≤ x ^ 2 := by nlinarith
@@ -77,26 +77,26 @@ lemma sm_eq_log {X x : ℕ} (hx : 2 ≤ x) (h : ¬ X + 1 < Nat.maxPrimeFac (x ^ 
       omega
     · right
       exact hp
-  rw [poidsLisse, if_pos hcond]
+  rw [smoothWeight, if_pos hcond]
 
-/-- `log q ≤ sm X x` pour tout premier `q ≤ X + 1` qui divise `x² − 2`. -/
+/-- `log q ≤ sm X x` for every prime `q ≤ X + 1` that divides `x² − 2`. -/
 lemma log_le_sm {X x q : ℕ} (hx : 2 ≤ x) (hq : q.Prime) (hqX : q ≤ X + 1)
     (hd : q ∣ x ^ 2 - 2) : Real.log q ≤ sm X x := by
   have h4 : 4 ≤ x ^ 2 := by nlinarith
   have hne : x ^ 2 - 2 ≠ 0 := by omega
   have hmem : q ∈ (x ^ 2 - 2).divisors := Nat.mem_divisors.mpr ⟨hd, hne⟩
-  have hw : poidsLisse X q = Real.log q := by
-    rw [poidsLisse, if_pos (Or.inl hqX : q ≤ X + 1 ∨ ¬ q.Prime),
+  have hw : smoothWeight X q = Real.log q := by
+    rw [smoothWeight, if_pos (Or.inl hqX : q ≤ X + 1 ∨ ¬ q.Prime),
       ArithmeticFunction.vonMangoldt_apply_prime hq]
   rw [← hw, sm]
-  exact single_le_sum (fun d _ => poidsLisse_nonneg X d) hmem
+  exact single_le_sum (fun d _ => smoothWeight_nonneg X d) hmem
 
-/- ### Échange de sommes -/
+/- ### Exchange of sums -/
 
-/-- `∑_{x ∈ [3, X]} sm X x = ∑_{d ≤ X²} poidsLisse X d · N_X(d)`. -/
+/-- `∑_{x ∈ [3, X]} sm X x = ∑_{d ≤ X²} smoothWeight X d · N_X(d)`. -/
 lemma sum_sm_eq (X : ℕ) :
-    ∑ x ∈ Icc 3 X, sm X x = ∑ d ∈ Ioc 0 (X ^ 2), poidsLisse X d * (racines X d).card := by
-  -- pour `x ∈ [3, X]`, les diviseurs de `x² − 2` sont les `d ∈ ]0, X²]` qui le divisent
+    ∑ x ∈ Icc 3 X, sm X x = ∑ d ∈ Ioc 0 (X ^ 2), smoothWeight X d * (rootsUpTo X d).card := by
+  -- for `x ∈ [3, X]`, the divisors of `x² − 2` are the `d ∈ ]0, X²]` that divide it
   have hdiv : ∀ x ∈ Icc 3 X,
       (x ^ 2 - 2).divisors = (Ioc 0 (X ^ 2)).filter (fun d => d ∣ x ^ 2 - 2) := by
     intro x hx
@@ -114,18 +114,18 @@ lemma sum_sm_eq (X : ℕ) :
     · rintro ⟨-, hd⟩
       exact ⟨hd, hpos.ne'⟩
   calc ∑ x ∈ Icc 3 X, sm X x
-      = ∑ x ∈ Icc 3 X, ∑ d ∈ Ioc 0 (X ^ 2), if d ∣ x ^ 2 - 2 then poidsLisse X d else 0 := by
+      = ∑ x ∈ Icc 3 X, ∑ d ∈ Ioc 0 (X ^ 2), if d ∣ x ^ 2 - 2 then smoothWeight X d else 0 := by
         refine sum_congr rfl fun x hx => ?_
         rw [sm, hdiv x hx, sum_filter]
-    _ = ∑ d ∈ Ioc 0 (X ^ 2), ∑ x ∈ Icc 3 X, if d ∣ x ^ 2 - 2 then poidsLisse X d else 0 :=
+    _ = ∑ d ∈ Ioc 0 (X ^ 2), ∑ x ∈ Icc 3 X, if d ∣ x ^ 2 - 2 then smoothWeight X d else 0 :=
         sum_comm
-    _ = ∑ d ∈ Ioc 0 (X ^ 2), poidsLisse X d * (racines X d).card := by
+    _ = ∑ d ∈ Ioc 0 (X ^ 2), smoothWeight X d * (rootsUpTo X d).card := by
         refine sum_congr rfl fun d _ => ?_
-        rw [← sum_filter, sum_const, nsmul_eq_mul, mul_comm, racines]
+        rw [← sum_filter, sum_const, nsmul_eq_mul, mul_comm, rootsUpTo]
 
-/- ### Majoration de `∑ sm` (lemme 8 de la critique) -/
+/- ### Upper bound for `∑ sm` (lemma 8 of the critique) -/
 
-/-- **Lemme 8** : `∑_{x ∈ [3, X]} sm X x ≤ X log X + C X`. -/
+/-- **Lemma 8**: `∑_{x ∈ [3, X]} sm X x ≤ X log X + C X`. -/
 theorem sum_sm_le : ∃ C : ℝ, ∀ X : ℕ, 3 ≤ X →
     ∑ x ∈ Icc 3 X, sm X x ≤ X * Real.log X + C * X := by
   obtain ⟨C₁, hC₁⟩ := Chebyshev.psi_sub_theta_le_mul_sqrt
@@ -134,15 +134,15 @@ theorem sum_sm_le : ∃ C : ℝ, ∀ X : ℕ, 3 ≤ X →
   have hX1 : X + 1 ≤ X ^ 2 := by nlinarith
   have hlog4 : 0 ≤ Real.log 4 := Real.log_nonneg (by norm_num)
   rw [sum_sm_eq, ← sum_Ioc_consecutive _ (Nat.zero_le (X + 1)) hX1]
-  -- (1) les `d ≤ X + 1` : majoration locale et lemme 6
-  have h1 : ∑ d ∈ Ioc 0 (X + 1), poidsLisse X d * (racines X d).card
+  -- (1) the `d ≤ X + 1`: local bound and lemma 6
+  have h1 : ∑ d ∈ Ioc 0 (X + 1), smoothWeight X d * (rootsUpTo X d).card
       ≤ X * (Real.log ((X + 1 : ℕ) : ℝ) + (7 * Real.log 4 + 34))
         + 2 * ((Real.log 4 + 4) * ((X + 1 : ℕ) : ℝ)) := by
-    have hloc : ∑ d ∈ Ioc 0 (X + 1), poidsLisse X d * (racines X d).card
+    have hloc : ∑ d ∈ Ioc 0 (X + 1), smoothWeight X d * (rootsUpTo X d).card
         ≤ ∑ d ∈ Ioc 0 (X + 1), (1 + chi d) * Λ d * ((X : ℝ) / d + 1) := by
       refine sum_le_sum fun d hd => ?_
-      rw [poidsLisse, if_pos (Or.inl (mem_Ioc.mp hd).2 : d ≤ X + 1 ∨ ¬ d.Prime)]
-      exact vonMangoldt_mul_card_racines_le X d
+      rw [smoothWeight, if_pos (Or.inl (mem_Ioc.mp hd).2 : d ≤ X + 1 ∨ ¬ d.Prime)]
+      exact vonMangoldt_mul_card_rootsUpTo_le X d
     have hsplit : ∑ d ∈ Ioc 0 (X + 1), (1 + chi d) * Λ d * ((X : ℝ) / d + 1)
         = X * ∑ d ∈ Ioc 0 (X + 1), (1 + chi d) * Λ d / d
           + ∑ d ∈ Ioc 0 (X + 1), (1 + chi d) * Λ d := by
@@ -163,10 +163,10 @@ theorem sum_sm_le : ∃ C : ℝ, ∀ X : ℕ, 3 ≤ X →
             have := sum_vonMangoldt_le (X + 1)
             linarith
     linarith
-  -- (2) les `d > X + 1` : `d` non premier, `N_X(d) ≤ 2`, et `ψ(X²) − θ(X²) ≤ C₁ X`
-  have h2 : ∑ d ∈ Ioc (X + 1) (X ^ 2), poidsLisse X d * (racines X d).card
+  -- (2) the `d > X + 1`: `d` not prime, `N_X(d) ≤ 2`, and `ψ(X²) − θ(X²) ≤ C₁ X`
+  have h2 : ∑ d ∈ Ioc (X + 1) (X ^ 2), smoothWeight X d * (rootsUpTo X d).card
       ≤ 2 * (max C₁ 0 * X) := by
-    have hterm : ∀ d ∈ Ioc (X + 1) (X ^ 2), poidsLisse X d * (racines X d).card
+    have hterm : ∀ d ∈ Ioc (X + 1) (X ^ 2), smoothWeight X d * (rootsUpTo X d).card
         ≤ 2 * (if ¬ d.Prime then Λ d else 0) := by
       intro d hd
       have hdX : X + 1 < d := (mem_Ioc.mp hd).1
@@ -175,15 +175,15 @@ theorem sum_sm_le : ∃ C : ℝ, ∀ X : ℕ, 3 ≤ X →
           rintro (h' | h')
           · omega
           · exact h' hp
-        have h0 : poidsLisse X d = 0 := by rw [poidsLisse, if_neg hc]
+        have h0 : smoothWeight X d = 0 := by rw [smoothWeight, if_neg hc]
         rw [h0, if_neg (not_not.mpr hp)]
         simp
-      · rw [poidsLisse, if_pos (Or.inr hp : d ≤ X + 1 ∨ ¬ d.Prime), if_pos hp]
+      · rw [smoothWeight, if_pos (Or.inr hp : d ≤ X + 1 ∨ ¬ d.Prime), if_pos hp]
         by_cases hpp : IsPrimePow d
-        · have hN : ((racines X d).card : ℝ) ≤ 2 := by
-            exact_mod_cast card_racines_le_two hpp (by omega)
+        · have hN : ((rootsUpTo X d).card : ℝ) ≤ 2 := by
+            exact_mod_cast card_rootsUpTo_le_two hpp (by omega)
           have hΛ : 0 ≤ Λ d := ArithmeticFunction.vonMangoldt_nonneg
-          calc Λ d * ((racines X d).card : ℝ) ≤ Λ d * 2 := mul_le_mul_of_nonneg_left hN hΛ
+          calc Λ d * ((rootsUpTo X d).card : ℝ) ≤ Λ d * 2 := mul_le_mul_of_nonneg_left hN hΛ
             _ = 2 * Λ d := mul_comm _ _
         · rw [ArithmeticFunction.vonMangoldt_eq_zero_iff.mpr hpp]
           simp
@@ -207,13 +207,13 @@ theorem sum_sm_le : ∃ C : ℝ, ∀ X : ℕ, 3 ≤ X →
       rw [hsq] at h
       have : C₁ * X ≤ max C₁ 0 * X := mul_le_mul_of_nonneg_right (le_max_left C₁ 0) hX0.le
       linarith
-    calc ∑ d ∈ Ioc (X + 1) (X ^ 2), poidsLisse X d * (racines X d).card
+    calc ∑ d ∈ Ioc (X + 1) (X ^ 2), smoothWeight X d * (rootsUpTo X d).card
         ≤ ∑ d ∈ Ioc (X + 1) (X ^ 2), 2 * (if ¬ d.Prime then Λ d else 0) := sum_le_sum hterm
       _ ≤ ∑ d ∈ Ioc 0 (X ^ 2), 2 * (if ¬ d.Prime then Λ d else 0) := hsub
       _ = 2 * (Chebyshev.psi ((X ^ 2 : ℕ) : ℝ) - Chebyshev.theta ((X ^ 2 : ℕ) : ℝ)) := by
           rw [← mul_sum, hpt]
       _ ≤ 2 * (max C₁ 0 * X) := by linarith
-  -- (3) `log (X + 1) ≤ log X + 1` et `X + 1 ≤ 2X`
+  -- (3) `log (X + 1) ≤ log X + 1` and `X + 1 ≤ 2X`
   have hX2 : ((X + 1 : ℕ) : ℝ) ≤ 2 * X := by
     push_cast
     have : (1 : ℝ) ≤ X := by exact_mod_cast (show 1 ≤ X by omega)
@@ -229,7 +229,7 @@ theorem sum_sm_le : ∃ C : ℝ, ∀ X : ℕ, 3 ≤ X →
   have hX2' := mul_le_mul_of_nonneg_left hX2 (by linarith : (0 : ℝ) ≤ Real.log 4 + 4)
   linarith
 
-/- ### Minoration de `∑ log (x² − 2)` -/
+/- ### Lower bound for `∑ log (x² − 2)` -/
 
 /-- `∑_{x ≤ n} log x = log n!`. -/
 lemma sum_log_eq_log_factorial (n : ℕ) :
@@ -245,7 +245,7 @@ lemma sum_log_eq_log_factorial (n : ℕ) :
 lemma sum_log_ge {X : ℕ} (hX : 3 ≤ X) :
     2 * X * Real.log X - 3 * X ≤ ∑ x ∈ Icc 3 X, Real.log ((x ^ 2 - 2 : ℕ) : ℝ) := by
   have hX0 : (0 : ℝ) < X := by exact_mod_cast (show 0 < X by omega)
-  -- terme à terme : `log (x² − 2) ≥ 2 log x − log 2`, car `x² − 2 ≥ x²/2`
+  -- term by term: `log (x² − 2) ≥ 2 log x − log 2`, since `x² − 2 ≥ x²/2`
   have hterm : ∀ x ∈ Icc 3 X,
       2 * Real.log x - Real.log 2 ≤ Real.log ((x ^ 2 - 2 : ℕ) : ℝ) := by
     intro x hx
@@ -291,15 +291,15 @@ lemma sum_log_ge {X : ℕ} (hX : 3 ≤ X) :
   have hXlog2 : (X : ℝ) * Real.log 2 ≤ X * 1 := mul_le_mul_of_nonneg_left hlog2 hX0.le
   linarith
 
-/- ### L'inégalité (★) (lemme 9 de la critique) -/
+/- ### The inequality (★) (lemma 9 of the critique) -/
 
-/-- **(★)** : `X log X − C X + ∑_{x ∈ A_X} sm X x ≤ 2 log X · |A_X|` pour `X ≥ 3`. -/
-theorem etoile : ∃ C : ℝ, 0 ≤ C ∧ ∀ X : ℕ, 3 ≤ X →
-    X * Real.log X - C * X + ∑ x ∈ ensA X, sm X x ≤ 2 * Real.log X * (ensA X).card := by
+/-- **(★)**: `X log X − C X + ∑_{x ∈ A_X} sm X x ≤ 2 log X · |A_X|` for `X ≥ 3`. -/
+theorem star_inequality : ∃ C : ℝ, 0 ≤ C ∧ ∀ X : ℕ, 3 ≤ X →
+    X * Real.log X - C * X + ∑ x ∈ setA X, sm X x ≤ 2 * Real.log X * (setA X).card := by
   obtain ⟨C, hC⟩ := sum_sm_le
   refine ⟨max C 0 + 3, by have := le_max_right C 0; linarith, fun X hX => ?_⟩
   have hX0 : (0 : ℝ) ≤ X := Nat.cast_nonneg X
-  -- `log (x² − 2) ≤ 2 log X` pour `x ∈ [3, X]`
+  -- `log (x² − 2) ≤ 2 log X` for `x ∈ [3, X]`
   have hlogf : ∀ x ∈ Icc 3 X, Real.log ((x ^ 2 - 2 : ℕ) : ℝ) ≤ 2 * Real.log X := by
     intro x hx
     have hx' := mem_Icc.mp hx
@@ -312,24 +312,24 @@ theorem etoile : ∃ C : ℝ, 0 ≤ C ∧ ∀ X : ℕ, 3 ≤ X →
     have hleR : ((x ^ 2 - 2 : ℕ) : ℝ) ≤ (X : ℝ) ^ 2 := by exact_mod_cast hle
     calc Real.log ((x ^ 2 - 2 : ℕ) : ℝ) ≤ Real.log ((X : ℝ) ^ 2) := Real.log_le_log hposR hleR
       _ = 2 * Real.log X := (Real.log_pow (X : ℝ) 2).trans (by norm_num)
-  -- `∑_I log f = ∑_I sm + ∑_A (log f − sm)` : hors de `A`, `sm = log f`
+  -- `∑_I log f = ∑_I sm + ∑_A (log f − sm)`: outside `A`, `sm = log f`
   have hsplit : ∑ x ∈ Icc 3 X, Real.log ((x ^ 2 - 2 : ℕ) : ℝ)
-      = ∑ x ∈ Icc 3 X, sm X x + ∑ x ∈ ensA X, (Real.log ((x ^ 2 - 2 : ℕ) : ℝ) - sm X x) := by
-    rw [ensA, sum_filter, ← sum_add_distrib]
+      = ∑ x ∈ Icc 3 X, sm X x + ∑ x ∈ setA X, (Real.log ((x ^ 2 - 2 : ℕ) : ℝ) - sm X x) := by
+    rw [setA, sum_filter, ← sum_add_distrib]
     refine sum_congr rfl fun x hx => ?_
     have h2x : 2 ≤ x := le_trans (by norm_num) (mem_Icc.mp hx).1
     split_ifs with h
     · ring
     · rw [sm_eq_log h2x h]
       ring
-  have hA : ∑ x ∈ ensA X, (Real.log ((x ^ 2 - 2 : ℕ) : ℝ) - sm X x)
-      ≤ 2 * Real.log X * (ensA X).card - ∑ x ∈ ensA X, sm X x := by
-    calc ∑ x ∈ ensA X, (Real.log ((x ^ 2 - 2 : ℕ) : ℝ) - sm X x)
-        ≤ ∑ x ∈ ensA X, (2 * Real.log X - sm X x) := by
+  have hA : ∑ x ∈ setA X, (Real.log ((x ^ 2 - 2 : ℕ) : ℝ) - sm X x)
+      ≤ 2 * Real.log X * (setA X).card - ∑ x ∈ setA X, sm X x := by
+    calc ∑ x ∈ setA X, (Real.log ((x ^ 2 - 2 : ℕ) : ℝ) - sm X x)
+        ≤ ∑ x ∈ setA X, (2 * Real.log X - sm X x) := by
           refine sum_le_sum fun x hx => ?_
           have hxI : x ∈ Icc 3 X := (mem_filter.mp hx).1
           linarith [hlogf x hxI]
-      _ = 2 * Real.log X * (ensA X).card - ∑ x ∈ ensA X, sm X x := by
+      _ = 2 * Real.log X * (setA X).card - ∑ x ∈ setA X, sm X x := by
           rw [sum_sub_distrib, sum_const, nsmul_eq_mul]
           ring
   have hlow := sum_log_ge hX
@@ -337,4 +337,4 @@ theorem etoile : ∃ C : ℝ, 0 ≤ C ∧ ∀ X : ℕ, 3 ≤ X →
   have hCX : C * X ≤ max C 0 * X := mul_le_mul_of_nonneg_right (le_max_left C 0) hX0
   linarith
 
-end Erdos372Projet
+end Erdos372Project

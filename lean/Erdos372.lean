@@ -1,15 +1,15 @@
-import Erdos372.PisteB
+import Erdos372.Reduction
 import Erdos372.Mertens
-import Erdos372.Caractere
+import Erdos372.Character
 import Erdos372.MertensMod8
-import Erdos372.Racines
-import Erdos372.Crible
-import Erdos372.Tchebychev
-import Erdos372.Blocs
-import Erdos372.Densite
+import Erdos372.Roots
+import Erdos372.Sieve
+import Erdos372.ChebyshevStep
+import Erdos372.Blocks
+import Erdos372.Density
 
 /-!
-# Projet Erdős #372
+# Erdős problem #372
 
-Point d'entrée de la bibliothèque. Voir `docs/plan.md` pour l'organisation en pistes.
+Entry point of the library. See `docs/plan.md` for the organization of the project.
 -/
