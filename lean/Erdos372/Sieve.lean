@@ -2,24 +2,24 @@ import Mathlib
 import Erdos372.Roots
 
 /-!
-# Track B, step 3b: finite sieve by the Chinese remainder theorem (round 2 critique, lemma 10)
+# Finite sieve by the Chinese remainder theorem (Section 6 of the article)
 
 For a finite set `S` of primes `q ≡ ±1 (mod 8)`, with product `Q = ∏_{q ∈ S} q`:
 
 * `card_goodResidues_le`: at most `∏_{q ∈ S} (q − 2)` residues `r ∈ [0, Q)` satisfy
   `r² ≢ 2 (mod q)` for every `q ∈ S` (induction on `S`: `r ↦ (r mod q, r mod Q')` is injective
   by the Chinese remainder theorem, and there are at most `q − 2` non-roots modulo `q`,
-  `card_nonRoots_le` from step 3a);
+  `card_nonRoots_le` from `Roots.lean`);
 * `card_sieve_le`: `#{x ∈ [3, X] : no q ∈ S divides x² − 2} ≤ (⌊X/Q⌋ + 1) ∏ (q − 2)`
   (injection `x ↦ (⌊x/Q⌋, x mod Q)`);
 * `card_sieve_le_real`: the same quantity is `≤ X ∏ (1 − 2/q) + Q`;
 * `prod_one_sub_le_exp`: `∏ (1 − 2/q) ≤ exp(−2 ∑ 1/q)`, hence `card_sieve_le_exp`.
 
-Numerical check done beforehand: `scripts/verifie_crible.py`.
+Numerical check done beforehand: `scripts/check_sieve.py`.
 
 AI usage: statements and proofs written by Claude Opus 5.5 (`claude-opus-5-5`, claude.ai, effort
 set by the app), following the critique and the Lean plan of Claude Fable 5.2 (round 2); checked
-by `lake build` and `#print axioms` in the CI. See `docs/usage-ia.md`.
+by `lake build` and `#print axioms` in the CI. See the README.
 -/
 
 namespace Erdos372Project

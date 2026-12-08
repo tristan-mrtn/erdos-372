@@ -1,10 +1,9 @@
 import Mathlib
 
 /-!
-# Track B, step 2b: the character `χ₈`, its partial sums, summation by parts
+# The character `χ₈`, its partial sums, summation by parts (Section 4.2 of the article)
 
-Building blocks of the "mod 8" version of Mertens' theorem (round 2 critique, lemmas 3 and 5),
-entirely with finite sums:
+Building blocks of the "mod 8" version of Mertens' theorem, entirely with finite sums:
 
 * `chi n`: Mathlib's real character `χ₈` (`ZMod.χ₈`), seen as a function `ℕ → ℝ` (`0` on even
   numbers, `1` if `n ≡ ±1 (mod 8)`, `−1` if `n ≡ ±3 (mod 8)`), completely multiplicative;
@@ -17,7 +16,7 @@ entirely with finite sums:
 
 AI usage: statements and proofs written by Claude Opus 5.5 (`claude-opus-5-5`, claude.ai, effort
 set by the app), following the plan of Claude Fable 5.2 (round 2); checked by `lake build` and
-`#print axioms` in the CI. See `docs/usage-ia.md`.
+`#print axioms` in the CI. See the README.
 -/
 
 namespace Erdos372Project

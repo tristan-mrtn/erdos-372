@@ -1,4 +1,4 @@
-name: Vérification
+name: Verification
 
 on:
   push:
@@ -7,7 +7,7 @@ on:
 
 jobs:
   lean:
-    name: Lean (lake build + axiomes)
+    name: Lean (lake build + axioms)
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -18,12 +18,12 @@ jobs:
         with:
           lake-package-directory: lean
           use-mathlib-cache: true
-      - name: Aucun sorry ni axiome ajouté dans les théorèmes déclarés terminés
+      - name: No sorry and no added axiom in the finished theorems
         working-directory: lean
         run: bash ../scripts/check_axioms.sh
-      # En cas d'échec sur une PR, les erreurs Lean sont recopiées dans un commentaire de la PR :
-      # cela permet de corriger sans avoir Lean installé (sessions Claude sans accès à Lean).
-      - name: En cas d'échec, recopier les erreurs Lean dans un commentaire de la PR
+      # On failure in a PR, the Lean errors are copied into a comment of the PR:
+      # this allows fixing them without Lean installed (Claude sessions have no Lean).
+      - name: On failure, copy the Lean errors into a comment of the PR
         if: failure() && github.event_name == 'pull_request'
         working-directory: lean
         env:
@@ -32,28 +32,28 @@ jobs:
           SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           {
-            echo "### Échec de la vérification Lean (commit ${SHA:0:7})"
+            echo "### Lean verification failed (commit ${SHA:0:7})"
             echo
             echo '```'
             (lake build 2>&1 || true) | grep -v -E '^(✔|info:)' | tail -n 150
-            echo '--- axiomes ---'
+            echo '--- axioms ---'
             (bash ../scripts/check_axioms.sh 2>&1 || true) | tail -n 40
             echo '```'
-          } > "$RUNNER_TEMP/commentaire.md"
-          gh pr comment "$PR" --body-file "$RUNNER_TEMP/commentaire.md"
+          } > "$RUNNER_TEMP/comment.md"
+          gh pr comment "$PR" --body-file "$RUNNER_TEMP/comment.md"
 
-  numerique:
-    name: Vérifications numériques
+  numerical:
+    name: Numerical checks
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - run: python3 scripts/verifie_m2_moins_2.py --rapide
-      - run: python3 scripts/verifie_mertens_mod8.py --rapide
-      - run: python3 scripts/verifie_racines.py --rapide
-      - run: python3 scripts/verifie_crible.py --rapide
-      - run: python3 scripts/verifie_tchebychev.py --rapide
-      - run: python3 scripts/verifie_blocs.py --rapide
-      - run: python3 scripts/verifie_densite.py --rapide
+      - run: python3 scripts/check_x2_minus_2.py --quick
+      - run: python3 scripts/check_mertens_mod8.py --quick
+      - run: python3 scripts/check_roots.py --quick
+      - run: python3 scripts/check_sieve.py --quick
+      - run: python3 scripts/check_chebyshev_step.py --quick
+      - run: python3 scripts/check_blocks.py --quick
+      - run: python3 scripts/check_density.py --quick

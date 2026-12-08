@@ -11,5 +11,6 @@ import Erdos372.Density
 /-!
 # Erdős problem #372
 
-Entry point of the library. See `docs/plan.md` for the organization of the project.
+Entry point of the library. The proof is written up, section by section, in the article
+`docs/erdos-372.pdf`.
 -/

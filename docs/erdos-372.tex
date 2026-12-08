@@ -1,0 +1,664 @@
+\documentclass[11pt]{amsart}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.8cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{array}
+\usepackage{url}
+\usepackage[pdftitle={Infinitely many n with P(n) > P(n+1) > P(n+2)},pdfauthor={Tristan Martin},colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\lstdefinelanguage{lean}{
+  keywords={theorem,lemma,def,fun,by},
+  sensitive=true,
+  comment=[l]{--},
+}
+\lstset{
+  language=lean,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\bfseries,
+  columns=fullflexible,
+  keepspaces=true,
+  breaklines=true,
+  frame=single,
+  framesep=4pt,
+  xleftmargin=6pt,
+  xrightmargin=6pt,
+  literate={ℕ}{{$\mathbb{N}$}}1 {∧}{{$\wedge$}}1 {≤}{{$\le$}}1 {→}{{$\to$}}1,
+}
+
+\setlength{\emergencystretch}{3em}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\makeatletter\g@addto@macro{\UrlBreaks}{\do\_\do\.\do\,}\makeatother
+\newcommand{\lean}[1]{\nolinkurl{#1}}
+\newcommand{\leanref}[1]{\quad{\small(Lean: \lean{#1})}}
+\newcommand{\floor}[1]{\left\lfloor #1 \right\rfloor}
+\newcommand{\abs}[1]{\left\lvert #1 \right\rvert}
+\DeclareMathOperator{\lcm}{lcm}
+
+\title[Infinitely many $n$ with $P(n)>P(n+1)>P(n+2)$]{Infinitely many $n$ with $P(n) > P(n+1) > P(n+2)$: an elementary proof, formalized in Lean}
+\author{Tristan Martin}
+\date{8 December 2026}
+
+\begin{document}
+
+\begin{abstract}
+Let $P(n)$ denote the largest prime factor of $n$. We give a complete and elementary proof that $P(n) > P(n+1) > P(n+2)$ for infinitely many integers $n$, a question of Erd\H{o}s and Pomerance (Erd\H{o}s problem \#372) first answered by Balog. The integers $n$ are found in the family $n = x^2 - 2$. The proof only uses Chebyshev-type and Mertens-type estimates, the supplementary law of quadratic reciprocity for $2$ and the Chinese remainder theorem, with explicit constants. Every step is formalized in Lean~4 with Mathlib: the formal statement is the one of the formal-conjectures project, and the formal proof depends only on the standard axioms of Lean.
+\end{abstract}
+
+\maketitle
+
+\tableofcontents
+
+\section{Introduction}
+
+For an integer $n \ge 2$, let $P(n)$ be its largest prime factor, and set $P(1) = 1$. Erd\H{o}s and Pomerance~\cite{EP78} studied how the largest prime factors of consecutive integers are ordered. They asked whether
+\begin{equation}\label{eq:pattern}
+  P(n) > P(n+1) > P(n+2)
+\end{equation}
+holds for infinitely many $n$, adding that they might be overlooking a simple proof. Balog~\cite{Bal01} answered this question: he proved that \eqref{eq:pattern} holds for $\gg \sqrt{x}$ integers $n \le x$ of the form $n = m^2 - 2$, with sieve methods. Related results and density questions are discussed by Tao and Ter\"av\"ainen~\cite{TT19}, and Kim~\cite{Kim20} gave a short argument based on the Maynard--Tao theorem.
+
+\begin{theorem}\label{thm:main}
+There are infinitely many integers $n \ge 1$ such that $P(n) > P(n+1) > P(n+2)$.
+\end{theorem}
+
+This article gives a self-contained, elementary proof of Theorem~\ref{thm:main}, and describes its complete formalization in the proof assistant Lean~4~\cite{Lean4} with the Mathlib library~\cite{Mathlib}. The formal statement is the one of the Formal Conjectures repository~\cite{FC, FCpaper}, where problem \#372 is stated but left without proof; our Lean theorem has exactly its type. The formal proof depends only on the three standard axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}.
+
+\subsection*{Strategy}
+We work in the family $n = x^2 - 2$, for which
+\[
+  n + 1 = (x-1)(x+1), \qquad n + 2 = x^2 .
+\]
+Hence $P(n+1) = \max(P(x-1), P(x+1)) \le x + 1$ and $P(n+2) = P(x)$. Call $x$ a \emph{peak} if $P(x)$ is larger than both $P(x-1)$ and $P(x+1)$. If $x$ is not a peak and $x^2 - 2$ has a prime factor larger than $x + 1$, then $n = x^2 - 2$ satisfies \eqref{eq:pattern} (Lemma~\ref{lem:triplet}). Two consecutive integers are never both peaks, so at most about half of the integers of $[3, X]$ are peaks. It is therefore enough to show that, for all large $X$, more than half of the integers $x \in [3, X]$ have a prime factor of $x^2 - 2$ larger than $X + 1$ (Proposition~\ref{prop:reduction}).
+
+This density statement is proved by a variant of Chebyshev's argument applied to $\prod_{x \le X}(x^2 - 2)$. The product has logarithm about $2X\log X$, while the prime factors up to $X + 1$ contribute only about $X \log X$, because the odd primes dividing some $x^2 - 2$ are the primes $p \equiv \pm 1 \pmod 8$ and these have, by a Mertens-type estimate, half the usual weight. This alone gives a proportion $\tfrac12 - o(1)$. To exceed $\tfrac12$, we use a finite set $S$ of large primes $q \equiv \pm 1 \pmod 8$ with $\sum_{q \in S} 1/q \ge 1$: the integers $x$ such that $x^2 - 2$ has no prime factor in $S$ are rare (a finite sieve by the Chinese remainder theorem), and the other ones carry an extra weight $\log q$ in the computation. Comparing the two gives the contradiction of Section~\ref{sec:assembly}.
+
+All constants are explicit. They are far from optimal: only their independence of the parameters matters.
+
+\subsection*{Organization}
+Section~\ref{sec:notation} fixes the notation and lists the facts used from Mathlib. Section~\ref{sec:reduction} reduces Theorem~\ref{thm:main} to a density statement. Section~\ref{sec:mertens} proves the Mertens-type estimates for the primes $p \equiv \pm1 \pmod 8$, with finite sums only. Section~\ref{sec:roots} counts the solutions of $x^2 \equiv 2$ modulo prime powers, Section~\ref{sec:sieve} proves the finite sieve, Section~\ref{sec:chebyshev} the Chebyshev step and Section~\ref{sec:blocks} constructs the set $S$. Section~\ref{sec:assembly} completes the proof. Section~\ref{sec:lean} describes the formalization, and Section~\ref{sec:remarks} gathers remarks, including a statement on the use of AI.
+
+\section{Notation and facts used}\label{sec:notation}
+
+Letters $d, k, m, n, x, y$ denote non-negative integers, $p$ and $q$ denote primes, and $X \ge 3$ is an integer. Sums over $d \le N$ run over $1 \le d \le N$, and $[a, b]$ denotes the set of integers $a \le x \le b$. We use the following functions.
+\begin{itemize}[leftmargin=2em]
+  \item The von Mangoldt function $\Lambda(d)$, equal to $\log p$ if $d = p^k$ with $k \ge 1$, and to $0$ otherwise; Chebyshev's functions $\psi(y) = \sum_{d \le y} \Lambda(d)$ and $\theta(y) = \sum_{p \le y} \log p$. Recall that $\sum_{d \mid n} \Lambda(d) = \log n$ for $n \ge 1$, and that $\psi(y) - \theta(y) = \sum_{d \le y,\, d \text{ not prime}} \Lambda(d)$.
+  \item The real Dirichlet character $\chi = \chi_8$ modulo $8$: $\chi(n) = 0$ for $n$ even, $\chi(n) = 1$ if $n \equiv \pm 1 \pmod 8$ and $\chi(n) = -1$ if $n \equiv \pm 3 \pmod 8$. It is completely multiplicative.
+  \item $f(x) = x^2 - 2$, and for $d \ge 1$, $N_X(d) = \#\{x \in [3, X] : d \mid f(x)\}$.
+  \item $A_X = \{x \in [3, X] : P(f(x)) > X + 1\}$.
+\end{itemize}
+
+We use the following results of Mathlib, at the version given in Section~\ref{sec:lean}.
+\begin{enumerate}[label=(M\arabic*),leftmargin=3em]
+  \item\label{M:theta} $\theta(y) \le y \log 4$ for $y \ge 0$ \leanref{Chebyshev.theta_le_log4_mul_x}.
+  \item\label{M:psi} $\psi(y) \le (\log 4 + 4)\, y$ for $y \ge 0$ \leanref{Chebyshev.psi_le_const_mul_self}.
+  \item\label{M:psitheta} There is a constant $C_1$ such that $\psi(y) - \theta(y) \le C_1 \sqrt{y}$ for all $y \ge 0$ \leanref{Chebyshev.psi_sub_theta_le_mul_sqrt}. The proof in Mathlib gives $C_1 = 3(\log 4 + 4)$.
+  \item\label{M:stirling} $\log n! \ge n \log n - n$ for $n \ge 1$, a consequence of Stirling's lower bound $\log n! \ge n \log n - n + \tfrac12 \log n + \tfrac12 \log(2\pi)$ \leanref{Stirling.le_log_factorial_stirling}.
+  \item\label{M:legendre} Legendre's formula: $v_p(n!) \ge \floor{n/p}$ and $v_p(n!) \le n/(p-1)$.
+  \item\label{M:two} For an odd prime $p$, $2$ is a square modulo $p$ if and only if $p \equiv \pm 1 \pmod 8$ \leanref{ZMod.exists_sq_eq_two_iff}.
+  \item\label{M:crt} The Chinese remainder theorem for two coprime moduli \leanref{Nat.modEq_and_modEq_iff_modEq_mul}, and, for arithmetic functions $a$ and $b$, the exchange of sums \leanref{ArithmeticFunction.sum_Ioc_mul_eq_sum_sum}
+  \[
+    \sum_{n \le N} (a \ast b)(n) = \sum_{d \le N} a(d) \sum_{m \le N/d} b(m).
+  \]
+\end{enumerate}
+The function $P$ is \lean{Nat.maxPrimeFac} from formal-conjectures, with $P(m) \le m$ and $P(ab) = \max(P(a), P(b))$ for $a, b \ge 1$.
+
+\section{Reduction to a density statement}\label{sec:reduction}
+
+\begin{lemma}\label{lem:distinct}
+For $m \ge 2$, $P(m) \neq P(m+1)$.\leanref{maxPrimeFac_ne_succ}
+\end{lemma}
+
+\begin{proof}
+$P(m)$ is a prime dividing $m$. If it divided $m + 1$, it would divide $1$.
+\end{proof}
+
+\begin{definition}
+An integer $x \ge 1$ is a \emph{peak} if $P(x-1) < P(x)$ and $P(x+1) < P(x)$.\leanref{IsPeak}
+\end{definition}
+
+\begin{lemma}\label{lem:peaks}
+Two consecutive integers $x$ and $x + 1$ are never both peaks.\leanref{not_isPeak_and_isPeak_succ}
+\end{lemma}
+
+\begin{proof}
+If $x$ is a peak then $P(x+1) < P(x)$, and if $x + 1$ is a peak then $P(x) < P(x+1)$.
+\end{proof}
+
+\begin{lemma}[Triplet lemma]\label{lem:triplet}
+Let $x \ge 3$ be an integer which is not a peak, and such that $P(x^2 - 2) > x + 1$. Then $n = x^2 - 2$ satisfies $P(n) > P(n+1) > P(n+2)$.\leanref{triplet}
+\end{lemma}
+
+\begin{proof}
+We have $n + 1 = (x - 1)(x + 1)$ and $n + 2 = x^2$, with $x - 1 \ge 2$. Hence
+\[
+  P(n+1) = \max\bigl(P(x-1), P(x+1)\bigr) \le x + 1 < P(n), \qquad P(n+2) = P(x).
+\]
+Since $x$ is not a peak, $P(x) \le P(x-1)$ or $P(x) \le P(x+1)$. By Lemma~\ref{lem:distinct}, applied to $m = x - 1$ and to $m = x$, the inequality is strict, so $P(n+2) = P(x) < \max(P(x-1), P(x+1)) = P(n+1)$.
+\end{proof}
+
+\begin{lemma}\label{lem:half}
+Let $A \subseteq [3, X]$ be a set with $2\abs{A} > X$. Then $A$ contains an integer which is not a peak.\leanref{exists_not_isPeak}
+\end{lemma}
+
+\begin{proof}
+Assume that every element of $A$ is a peak. If $a < b$ are elements of $A$ with $\floor{a/2} = \floor{b/2}$, then $b = a + 1$, which contradicts Lemma~\ref{lem:peaks}. So the map $x \mapsto \floor{x/2}$ is injective on $A$. It takes values in $[1, \floor{X/2}]$, hence $\abs{A} \le \floor{X/2} \le X/2$, a contradiction.
+\end{proof}
+
+\begin{definition}[Density hypothesis]
+We say that (H) holds if for every $N$ there is an integer $X \ge N$ such that $2\abs{A_X} > X$, that is, more than half of the integers $x \in [3, X]$ satisfy $P(x^2 - 2) > X + 1$.\leanref{DensityHypothesis}
+\end{definition}
+
+\begin{proposition}\label{prop:reduction}
+If (H) holds, then $P(n) > P(n+1) > P(n+2)$ for infinitely many $n$.\leanref{erdos_372_of_densityHypothesis}
+\end{proposition}
+
+\begin{proof}
+It suffices to find, for every $N$, a solution $n > N$. Let $X \ge N$ with $2\abs{A_X} > X$. By Lemma~\ref{lem:half}, $A_X$ contains some $x$ that is not a peak. Then $x \ge 3$ and $P(x^2 - 2) > X + 1 \ge x + 1$, so $n = x^2 - 2$ is a solution by Lemma~\ref{lem:triplet}. Moreover $n \ge P(n) > X + 1 > N$.
+\end{proof}
+
+We prove in Theorem~\ref{thm:density} that $2\abs{A_X} > X$ for every large enough $X$, so (H) holds.
+
+\section{Mertens-type estimates}\label{sec:mertens}
+
+All the estimates of this section are stated with finite sums and explicit constants, valid for every $N$, so that no limit or $L$-function is needed.
+
+\subsection{Mertens' first theorem}
+
+The following elementary form of Mertens' first theorem is part of the formal development. The proof of Theorem~\ref{thm:main} only uses its analogues for $\Lambda$ (Lemma~\ref{lem:mertensLambda}).
+
+\begin{proposition}\label{prop:mertens}
+For every $n$, $\sum_{p \le n} \frac{\log p}{p} \le \log n + \log 4$ (with $\log 0 = 0$), and for $n \ge 1$, $\log n - 1 \le \sum_{p \le n} \frac{\log p}{p - 1}$.\leanref{mertens_upper, mertens_lower_pred}
+\end{proposition}
+
+\begin{proof}
+For $n = 0$ the first sum is empty. For $n \ge 1$ we start from $\log n! = \sum_{p \le n} v_p(n!) \log p$. By \ref{M:legendre}, $v_p(n!) \ge \floor{n/p} \ge n/p - 1$, hence $\log n! \ge n \sum_{p \le n} \frac{\log p}{p} - \theta(n)$. Since $\log n! \le n \log n$ and $\theta(n) \le n \log 4$ by \ref{M:theta}, the first inequality follows after division by $n$. For the second, $v_p(n!) \le n/(p-1)$ gives $\log n! \le n \sum_{p \le n} \frac{\log p}{p-1}$, and we conclude with \ref{M:stirling}.
+\end{proof}
+
+\subsection{\texorpdfstring{The character $\chi_8$ and its partial sums}{The character chi\_8 and its partial sums}}
+
+\begin{lemma}\label{lem:chisums}
+For $0 \le M \le k$, $\bigl|\sum_{M < n \le k} \chi(n)\bigr| \le 2$.\leanref{abs_sum_Ioc_chi_le}
+\end{lemma}
+
+\begin{proof}
+Let $T(k) = \sum_{0 \le n < k} \chi(n)$. Since $\chi$ has period $8$ and $\sum_{n < 8} \chi(n) = 0$, $T(k)$ only depends on $k \bmod 8$; its values for $k \equiv 0, 1, \dots, 7$ are $0, 0, 1, 1, 0, 0, -1, -1$. Hence $\abs{T(k)} \le 1$, and the sum equals $T(k+1) - T(M+1)$. (For $M > k$ the sum is empty.)
+\end{proof}
+
+\begin{lemma}[Summation by parts]\label{lem:abel}
+Let $c, a : \N \to \R$ and $M \le N$. Assume that $\bigl|\sum_{M < n \le k} c(n)\bigr| \le B$ for every $k$, and that $a(n) \ge 0$ and $a(n+1) \le a(n)$ for every $n > M$. Then
+\[
+  \Bigl|\sum_{M < n \le N} c(n) a(n)\Bigr| \le B\, a(M+1).
+\]
+\leanref{abel_ineq}
+\end{lemma}
+
+\begin{proof}
+Let $C(n) = \sum_{M < i \le n} c(i)$. Abel's identity gives
+\[
+  \sum_{M < n \le N} c(n) a(n) = C(N)\, a(N+1) + \sum_{M < n \le N} C(n)\bigl(a(n) - a(n+1)\bigr).
+\]
+Each $a(n) - a(n+1)$ is non-negative, so the absolute value is at most $B\, a(N+1) + B \sum_{M < n \le N}(a(n) - a(n+1)) = B\, a(M+1)$ by telescoping.
+\end{proof}
+
+For $N \ge 0$ let
+\[
+  L(N) = \sum_{m \le N} \frac{\chi(m)}{m},
+\]
+the partial sums of $L(1, \chi_8)$.\leanref{Lchi}
+
+\begin{lemma}\label{lem:L}
+\begin{enumerate}[label=(\alph*)]
+  \item For $M \le N$, $\abs{L(N) - L(M)} \le \frac{2}{M+1}$; in particular $\abs{L(N)} \le 2$.
+  \item For $N \ge 1$, $L(N) \ge \frac13$.
+  \item For $1 \le d$ and $1 \le N$, $\abs{L(\floor{N/d}) - L(N)} \le \frac{2d}{N}$.
+\end{enumerate}
+\leanref{abs_Lchi_sub_le, abs_Lchi_le, Lchi_ge, abs_Lchi_div_sub_le}
+\end{lemma}
+
+\begin{proof}
+(a) Apply Lemma~\ref{lem:abel} with $c = \chi$, $a(n) = 1/n$ and $B = 2$ (Lemma~\ref{lem:chisums}); for the second claim take $M = 0$.
+(b) The values of $L(N)$ for $N = 1, \dots, 7$ are $1, 1, \frac23, \frac23, \frac{7}{15}, \frac{7}{15}, \frac{64}{105}$, all at least $\frac13$, and $L(8) = \frac{64}{105}$. For $N \ge 8$, (a) gives $L(N) \ge L(8) - \frac29 = \frac{122}{315} > \frac13$.
+(c) Let $M = \floor{N/d} \le N$. By (a), $\abs{L(N) - L(M)} \le \frac{2}{M+1} \le \frac{2d}{N}$, since $N < d(M+1)$.
+\end{proof}
+
+\begin{lemma}\label{lem:chilog}
+For every $N$, $\Bigl|\sum_{n \le N} \chi(n) \frac{\log n}{n}\Bigr| \le 2$.\leanref{abs_sum_chi_log_le}
+\end{lemma}
+
+\begin{proof}
+The terms $n = 1$ and $n = 2$ vanish. The function $t \mapsto (\log t)/t$ is non-negative and decreasing on $[3, \infty)$, since $3 > e$. Lemma~\ref{lem:abel} with $M = 2$ and $B = 2$ bounds the sum by $2 \cdot \frac{\log 3}{3} < 2$.
+\end{proof}
+
+\subsection{\texorpdfstring{The sum $\sum \chi(d)\Lambda(d)/d$}{The sum of chi(d)Lambda(d)/d}}
+
+\begin{lemma}[Convolution identity]\label{lem:conv}
+For every $N$,
+\[
+  \sum_{n \le N} \chi(n) \frac{\log n}{n} = \sum_{d \le N} \chi(d) \frac{\Lambda(d)}{d}\, L\bigl(\floor{N/d}\bigr).
+\]
+\leanref{sum_chi_log_eq}
+\end{lemma}
+
+\begin{proof}
+Let $a(d) = \chi(d)\Lambda(d)/d$ and $b(m) = \chi(m)/m$. Since $\chi$ is completely multiplicative and $\sum_{d \mid n} \Lambda(d) = \log n$,
+\[
+  (a \ast b)(n) = \sum_{dm = n} \chi(d)\chi(m)\frac{\Lambda(d)}{dm} = \frac{\chi(n)}{n} \sum_{d \mid n} \Lambda(d) = \chi(n)\frac{\log n}{n}.
+\]
+The exchange of sums \ref{M:crt} gives $\sum_{n \le N} (a \ast b)(n) = \sum_{d \le N} a(d)\, L(\floor{N/d})$.
+\end{proof}
+
+\begin{lemma}\label{lem:five}
+For every $N$, $\Bigl|\sum_{d \le N} \chi(d)\frac{\Lambda(d)}{d}\Bigr| \le 3\bigl(2 + 2(\log 4 + 4)\bigr)$.\leanref{abs_sum_fChi_le}
+\end{lemma}
+
+\begin{proof}
+For $N = 0$ the sum is empty. Let $N \ge 1$ and $S_N = \sum_{d \le N} \chi(d)\Lambda(d)/d$. By Lemma~\ref{lem:conv},
+\[
+  \sum_{n \le N} \chi(n)\frac{\log n}{n} = L(N)\, S_N + E, \qquad E = \sum_{d \le N} \chi(d)\frac{\Lambda(d)}{d}\bigl(L(\floor{N/d}) - L(N)\bigr).
+\]
+By Lemma~\ref{lem:L}(c) and \ref{M:psi},
+\[
+  \abs{E} \le \sum_{d \le N} \frac{\Lambda(d)}{d}\cdot\frac{2d}{N} = \frac{2\psi(N)}{N} \le 2(\log 4 + 4).
+\]
+With Lemma~\ref{lem:chilog}, $\abs{L(N) S_N} \le 2 + 2(\log 4 + 4)$, and we divide by $L(N) \ge \frac13$ (Lemma~\ref{lem:L}(b)).
+\end{proof}
+
+\subsection{\texorpdfstring{Mertens for $\Lambda$ and for the primes $p \equiv \pm 1 \pmod 8$}{Mertens for Lambda and for the primes p = +-1 mod 8}}
+
+\begin{lemma}\label{lem:mertensLambda}
+For $N \ge 1$,
+\[
+  \log N - 1 \le \sum_{d \le N} \frac{\Lambda(d)}{d} \le \log N + \log 4 + 4.
+\]
+\leanref{sum_vonMangoldt_div_ge, sum_vonMangoldt_div_le}
+\end{lemma}
+
+\begin{proof}
+Summing $\log n = \sum_{d \mid n}\Lambda(d)$ over $n \le N$ gives $\sum_{d \le N} \Lambda(d) \floor{N/d} = \log N!$. Since $\floor{N/d} \le N/d$, we get $\log N! \le N \sum_{d \le N} \Lambda(d)/d$, and the lower bound follows from \ref{M:stirling}. Since $\floor{N/d} \ge N/d - 1$ and $\log N! \le N \log N$, we get $N\sum_{d \le N}\Lambda(d)/d - \psi(N) \le N \log N$, and the upper bound follows from \ref{M:psi}.
+\end{proof}
+
+\begin{lemma}\label{lem:six}
+For $N \ge 1$,
+\[
+  \sum_{d \le N} \bigl(1 + \chi(d)\bigr)\frac{\Lambda(d)}{d} \le \log N + 7\log 4 + 34,
+\]
+and the same bound holds for $\sum_{p \le N} (1 + \chi(p)) \frac{\log p}{p}$.\leanref{sum_one_add_chi_vonMangoldt_le, sum_primesLE_one_add_chi_le}
+\end{lemma}
+
+\begin{proof}
+Add Lemma~\ref{lem:mertensLambda} and Lemma~\ref{lem:five}: $(\log 4 + 4) + 3(2 + 2(\log 4 + 4)) = 7 \log 4 + 34$. The terms are non-negative, so the sum over primes is at most the sum over all $d \le N$.
+\end{proof}
+
+Since $1 + \chi(p) = 2$ for $p \equiv \pm 1 \pmod 8$ and $1 + \chi(p) = 0$ for $p \equiv \pm 3 \pmod 8$, Lemma~\ref{lem:six} says that the primes $p \equiv \pm 1 \pmod 8$ carry at most half of the weight of all primes in Mertens' theorem, up to a bounded error.
+
+\section{\texorpdfstring{Roots of $x^2 \equiv 2$ modulo prime powers}{Roots of x\^{}2 = 2 modulo prime powers}}\label{sec:roots}
+
+\begin{lemma}\label{lem:classcount}
+Let $m \ge 1$ and let $T \subseteq [0, X]$ be a set whose elements are pairwise congruent modulo $m$. Then $\abs{T} \le \floor{X/m} + 1$.\leanref{card_le_of_modEq}
+\end{lemma}
+
+\begin{proof}
+Two elements of $T$ with the same quotient $\floor{x/m}$ are congruent and differ by less than $m$, so they are equal. Hence $x \mapsto \floor{x/m}$ is injective on $T$, with values in $[0, \floor{X/m}]$.
+\end{proof}
+
+\begin{lemma}\label{lem:local}
+Let $x \ge 2$.
+\begin{enumerate}[label=(\alph*)]
+  \item $4 \nmid x^2 - 2$, and if $x^2 - 2$ is even then $x$ is even.
+  \item If $p$ is an odd prime dividing $x^2 - 2$, then $p \equiv \pm 1 \pmod 8$, hence $\chi(p^k) = 1$ for every $k$.
+  \item Let $p$ be an odd prime, $j \ge 0$ and $y \ge 2$. If $p^j$ divides $x^2 - 2$ and $y^2 - 2$, then $x \equiv y \pmod{p^j}$ or $p^j \mid x + y$.
+\end{enumerate}
+\leanref{not_four_dvd_sq_sub_two, two_dvd_of_two_dvd_sq_sub_two, mod_eight_of_dvd, modEq_or_dvd_add}
+\end{lemma}
+
+\begin{proof}
+(a) A square is $\equiv 0$ or $1 \pmod 4$, so $x^2 - 2 \equiv 2$ or $3 \pmod 4$; and $x^2 - 2 \equiv x \pmod 2$.
+(b) $x^2 \equiv 2 \pmod p$, so $2$ is a square modulo $p$, and \ref{M:two} applies.
+(c) The case $j = 0$ is trivial. For $j \ge 1$, $p^j$ divides $(y^2 - 2) - (x^2 - 2) = (y - x)(y + x)$ in $\Z$. If $p$ divided both $y - x$ and $y + x$, it would divide $2y$, hence $y$ since $p$ is odd, hence $y^2$ and finally $2 = y^2 - (y^2 - 2)$, which is impossible. So $p^j$ divides one of the two factors.
+\end{proof}
+
+\begin{proposition}\label{prop:NX}
+\begin{enumerate}[label=(\alph*)]
+  \item For an odd prime $p$ and $j \ge 0$, $N_X(p^j) \le 2(\floor{X/p^j} + 1)$.
+  \item $N_X(2) \le \floor{X/2} + 1$, and $N_X(2^j) = 0$ for $j \ge 2$.
+  \item Hence $N_X(d) \le 2(\floor{X/d} + 1)$ for every prime power $d$, and $N_X(d) \le 2$ for every prime power $d > X$.
+\end{enumerate}
+\leanref{card_rootsUpTo_pow_le, card_rootsUpTo_two_le, card_rootsUpTo_two_pow, card_rootsUpTo_le, card_rootsUpTo_le_two}
+\end{proposition}
+
+\begin{proof}
+(a) If there is no root, $N_X(p^j) = 0$. Otherwise fix a root $x_0 \in [3, X]$. By Lemma~\ref{lem:local}(c), every root $x$ satisfies $x \equiv x_0$ or $x \equiv -x_0 \pmod{p^j}$. Each of these two sets of roots is pairwise congruent modulo $p^j$, so Lemma~\ref{lem:classcount} bounds each by $\floor{X/p^j} + 1$.
+(b) The roots modulo $2$ are even (Lemma~\ref{lem:local}(a)), and pairwise congruent modulo $2$. No $x \ge 2$ is a root modulo $4$.
+(c) This follows from (a) and (b); if $d > X$ then $\floor{X/d} = 0$.
+\end{proof}
+
+\begin{lemma}[Local bound]\label{lem:localbound}
+For every $d \ge 1$,
+\[
+  \Lambda(d)\, N_X(d) \le \bigl(1 + \chi(d)\bigr)\Lambda(d)\Bigl(\frac{X}{d} + 1\Bigr).
+\]
+\leanref{vonMangoldt_mul_card_rootsUpTo_le}
+\end{lemma}
+
+\begin{proof}
+Both sides vanish unless $d = p^k$ with $k \ge 1$, and the right-hand side is non-negative. We may assume $N_X(d) \ge 1$. If $p = 2$, then $k = 1$ by Proposition~\ref{prop:NX}(b), $\chi(2) = 0$ and $N_X(2) \le X/2 + 1$. If $p$ is odd, then $p$ divides some $x^2 - 2$, so $\chi(d) = 1$ by Lemma~\ref{lem:local}(b), and $N_X(d) \le 2(X/d + 1)$ by Proposition~\ref{prop:NX}(a).
+\end{proof}
+
+\begin{lemma}\label{lem:nonroots}
+Let $q \equiv \pm 1 \pmod 8$ be prime. At most $q - 2$ residues $r \in [0, q)$ satisfy $r^2 \not\equiv 2 \pmod q$.\leanref{card_nonRoots_le}
+\end{lemma}
+
+\begin{proof}
+By \ref{M:two}, $2 \equiv s^2 \pmod q$ for some $s$. The residues of $s$ and $-s$ are roots, and they are distinct: otherwise $q \mid 2s$, so $q \mid s$ and $q \mid s^2$, hence $q \mid 2$, which is impossible.
+\end{proof}
+
+\section{A finite sieve}\label{sec:sieve}
+
+Let $S$ be a finite set of primes $q \equiv \pm 1 \pmod 8$, and $Q = \prod_{q \in S} q$. Call a residue $r \in [0, Q)$ \emph{good} if $r^2 \not\equiv 2 \pmod q$ for every $q \in S$, and let $G(S)$ be the set of good residues.\leanref{goodResidues}
+
+\begin{proposition}\label{prop:good}
+$\abs{G(S)} \le \prod_{q \in S}(q - 2)$.\leanref{card_goodResidues_le}
+\end{proposition}
+
+\begin{proof}
+By induction on $S$. For $S = \emptyset$, $Q = 1$ and $G(S) = \{0\}$. Let $S = S' \cup \{q\}$ with $q \notin S'$ and $Q' = \prod_{q' \in S'} q'$, coprime to $q$. The map $r \mapsto (r \bmod q, r \bmod Q')$ sends $G(S)$ into the product of the set of non-roots modulo $q$ and of $G(S')$, and it is injective by the Chinese remainder theorem \ref{M:crt}. We conclude with Lemma~\ref{lem:nonroots}.
+\end{proof}
+
+\begin{proposition}[Finite sieve]\label{prop:sieve}
+Let $E_X(S) = \{x \in [3, X] : q \nmid x^2 - 2 \text{ for every } q \in S\}$. Then
+\[
+  \abs{E_X(S)} \le \Bigl(\floor{\tfrac{X}{Q}} + 1\Bigr)\prod_{q \in S}(q - 2) \le X \prod_{q \in S}\Bigl(1 - \frac2q\Bigr) + Q \le X \exp\Bigl(-2\sum_{q \in S}\frac1q\Bigr) + Q.
+\]
+\leanref{card_sieve_le, card_sieve_le_real, card_sieve_le_exp}
+\end{proposition}
+
+\begin{proof}
+The map $x \mapsto (\floor{x/Q}, x \bmod Q)$ is injective, sends $E_X(S)$ into $[0, \floor{X/Q}] \times G(S)$, and Proposition~\ref{prop:good} gives the first inequality. For the second, $(\floor{X/Q} + 1) \prod (q - 2) \le (X/Q + 1)\, Q \prod(1 - 2/q)$ and $\prod(1 - 2/q) \le 1$. For the third, each factor satisfies $0 \le 1 - 2/q \le \exp(-2/q)$, by $1 + t \le e^t$.\leanref{prod_one_sub_le_exp}
+\end{proof}
+
+\section{The Chebyshev step}\label{sec:chebyshev}
+
+For $d \ge 1$ define the weight
+\[
+  w_X(d) = \begin{cases} \Lambda(d) & \text{if } d \le X + 1 \text{ or } d \text{ is not prime},\\ 0 & \text{otherwise,}\end{cases}
+\]
+and the \emph{smooth part} $s_X(x) = \sum_{d \mid f(x)} w_X(d)$.\leanref{smoothWeight, sm}
+Thus $s_X(x)$ is $\log f(x)$ minus the logarithms of the prime factors of $f(x)$ larger than $X + 1$, counted once each.
+
+\begin{lemma}\label{lem:sm}
+Let $x \ge 2$.
+\begin{enumerate}[label=(\alph*)]
+  \item $0 \le s_X(x) \le \log f(x)$.
+  \item If $x \notin A_X$, that is $P(f(x)) \le X + 1$, then $s_X(x) = \log f(x)$.
+  \item If $q \le X + 1$ is a prime dividing $f(x)$, then $\log q \le s_X(x)$.
+\end{enumerate}
+\leanref{sm_nonneg, sm_le_log, sm_eq_log, log_le_sm}
+\end{lemma}
+
+\begin{proof}
+(a) $0 \le w_X \le \Lambda$ and $\sum_{d \mid n}\Lambda(d) = \log n$. (b) Every prime divisor of $f(x)$ is at most $X + 1$, so $w_X(d) = \Lambda(d)$ for every $d \mid f(x)$. (c) The term $d = q$ contributes $\log q$, and the other terms are non-negative.
+\end{proof}
+
+\begin{lemma}[Exchange of sums]\label{lem:exchange}
+$\displaystyle\sum_{x \in [3, X]} s_X(x) = \sum_{d \le X^2} w_X(d)\, N_X(d)$.\leanref{sum_sm_eq}
+\end{lemma}
+
+\begin{proof}
+For $x \in [3, X]$, every divisor of $f(x)$ is at most $f(x) < X^2$. Exchange the two finite sums.
+\end{proof}
+
+\begin{proposition}\label{prop:smupper}
+Let $C_1^+ = \max(C_1, 0)$, with $C_1$ the constant of \ref{M:psitheta}, and $C = 51 + 11 \log 4 + 2C_1^+$. For every $X \ge 3$,
+\[
+  \sum_{x \in [3, X]} s_X(x) \le X\log X + C X.
+\]
+\leanref{sum_sm_le}
+\end{proposition}
+
+\begin{proof}
+We split the sum of Lemma~\ref{lem:exchange} at $X + 1$.
+
+\emph{Small $d$.} For $d \le X + 1$, $w_X(d) = \Lambda(d)$, and Lemma~\ref{lem:localbound} gives
+\[
+  \sum_{d \le X+1} w_X(d) N_X(d) \le X \sum_{d \le X + 1}\bigl(1 + \chi(d)\bigr)\frac{\Lambda(d)}{d} + \sum_{d \le X+1}\bigl(1 + \chi(d)\bigr)\Lambda(d).
+\]
+By Lemma~\ref{lem:six}, the first sum is at most $\log(X+1) + 7\log 4 + 34$, and by \ref{M:psi} the second is at most $2\psi(X+1) \le 2(\log 4 + 4)(X + 1)$.
+
+\emph{Large $d$.} For $X + 1 < d \le X^2$, $w_X(d) = 0$ if $d$ is prime. Otherwise $w_X(d) = \Lambda(d)$ vanishes unless $d$ is a prime power, and then $N_X(d) \le 2$ by Proposition~\ref{prop:NX}(c). So this part is at most
+\[
+  2 \sum_{d \le X^2,\ d \text{ not prime}} \Lambda(d) = 2\bigl(\psi(X^2) - \theta(X^2)\bigr) \le 2 C_1^+ X
+\]
+by \ref{M:psitheta}.
+
+Finally $\log(X + 1) \le \log X + 1$ and $X + 1 \le 2X$, so the total is at most
+\[
+  X\log X + \bigl(1 + 7\log 4 + 34 + 4(\log 4 + 4) + 2C_1^+\bigr) X = X \log X + CX. \qedhere
+\]
+\end{proof}
+
+With $C_1 = 3(\log 4 + 4)$, the constant is $C = 75 + 17\log 4 \approx 98.6$. Numerically, $\sum_{x \in [3, X]} s_X(x) \le X\log X - 0.91X$ for all the values $X \le 10^4$ tested.
+
+\begin{lemma}\label{lem:loglower}
+For $X \ge 3$, $\displaystyle\sum_{x \in [3, X]} \log f(x) \ge 2X\log X - 3X$.\leanref{sum_log_ge}
+\end{lemma}
+
+\begin{proof}
+For $x \ge 2$, $x^2 - 2 \ge x^2/2$, so $\log f(x) \ge 2\log x - \log 2$. Since $\sum_{x \in [3, X]} \log x = \log X! - \log 2$, the sum is at least $2\log X! - X\log 2 \ge 2X\log X - 2X - X\log 2$ by \ref{M:stirling}, and $\log 2 \le 1$.
+\end{proof}
+
+\begin{proposition}[Inequality $(\star)$]\label{prop:star}
+Let $C_\star = C + 3$, with $C$ as in Proposition~\ref{prop:smupper}. For every $X \ge 3$,
+\[
+  X\log X - C_\star X + \sum_{x \in A_X} s_X(x) \le 2 \log X \cdot \abs{A_X}. \tag{$\star$}
+\]
+\leanref{star_inequality}
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:sm}(b), $s_X(x) = \log f(x)$ for $x \in [3, X] \setminus A_X$, hence
+\[
+  \sum_{x \in [3, X]} \log f(x) = \sum_{x \in [3, X]} s_X(x) + \sum_{x \in A_X}\bigl(\log f(x) - s_X(x)\bigr).
+\]
+For $x \le X$, $\log f(x) \le 2\log X$. With Lemma~\ref{lem:loglower} and Proposition~\ref{prop:smupper},
+\[
+  2X\log X - 3X \le X\log X + CX + 2\log X\cdot\abs{A_X} - \sum_{x \in A_X} s_X(x),
+\]
+which is $(\star)$.
+\end{proof}
+
+Inequality $(\star)$ already shows that $\abs{A_X} \ge (\frac12 - o(1))X$, since $s_X \ge 0$. The rest of the proof makes $\sum_{x \in A_X} s_X(x)$ large enough to gain a positive proportion.
+
+\section{\texorpdfstring{Blocks of primes $q \equiv \pm 1 \pmod 8$}{Blocks of primes q = +-1 mod 8}}\label{sec:blocks}
+
+For $N \ge 1$, let $F(d) = (1 + \chi(d))\Lambda(d)/d$, and let $Q_N$ be the set of primes $q \equiv \pm 1 \pmod 8$ with $N < q \le N^2$.\leanref{blockPrimes}
+
+\begin{lemma}[Lower bound on a block]\label{lem:blocklower}
+For $N \ge 1$, $\displaystyle\sum_{N < d \le N^2} F(d) \ge \log N - (13\log 4 + 65)$.\leanref{sum_block_ge}
+\end{lemma}
+
+\begin{proof}
+By Lemmas~\ref{lem:mertensLambda} and~\ref{lem:five} at $N^2$,
+\[
+  \sum_{d \le N^2} F(d) = \sum_{d \le N^2}\frac{\Lambda(d)}{d} + \sum_{d \le N^2}\chi(d)\frac{\Lambda(d)}{d} \ge 2\log N - 1 - 3\bigl(2 + 2(\log 4 + 4)\bigr).
+\]
+By Lemma~\ref{lem:six} at $N$, $\sum_{d \le N} F(d) \le \log N + 7\log 4 + 34$. Subtract.
+\end{proof}
+
+\begin{lemma}[Upper bound on a block]\label{lem:blockupper}
+Let $N \ge 2$ and $B$ be such that $\psi(N^2) - \theta(N^2) \le BN$. Then
+\[
+  \sum_{N < d \le N^2} F(d) \le 4\log N\sum_{q \in Q_N}\frac1q + 2B.
+\]
+\leanref{sum_block_le}
+\end{lemma}
+
+\begin{proof}
+A prime $q \in (N, N^2]$ is odd since $q > N \ge 2$, so $1 + \chi(q)$ is $2$ if $q \equiv \pm 1 \pmod 8$ and $0$ otherwise; as $\log q \le 2\log N$, $F(q) \le 4\log N/q$ if $q \in Q_N$ and $F(q) = 0$ otherwise.\leanref{one_add_chi_prime, prime_term_le}
+For $d$ not prime with $N < d \le N^2$, $F(d) \le 2\Lambda(d)/d \le (2/N)\Lambda(d)$,\leanref{nonprime_term_le}
+and the sum of these terms is at most $(2/N)(\psi(N^2) - \theta(N^2)) \le 2B$.
+\end{proof}
+
+\begin{proposition}\label{prop:block}
+There is $N_0$ such that $\sum_{q \in Q_N} 1/q \ge \frac18$ for every $N \ge N_0$.\leanref{block_ge}
+\end{proposition}
+
+\begin{proof}
+Let $B = C_1^+$. By \ref{M:psitheta}, $\psi(N^2) - \theta(N^2) \le C_1 N \le BN$. Let $C' = 13\log 4 + 65 + 2B$ and $N_0 = \max(2, \lceil e^{2C'}\rceil)$. For $N \ge N_0$, $\log N \ge 2C'$, and Lemmas~\ref{lem:blocklower} and~\ref{lem:blockupper} give
+\[
+  4\log N \sum_{q \in Q_N}\frac1q \ge \log N - C' \ge \frac12\log N. \qedhere
+\]
+\end{proof}
+
+The threshold of this proof is astronomical ($\log N \ge 230.7$ with $C_1 = 3(\log 4 + 4)$), but numerically $\sum_{q \in Q_N} 1/q \ge \frac17$ already for every $3 \le N \le 1000$.
+
+\begin{corollary}\label{cor:primeset}
+For every $K$ there is a finite set $S$ of primes $q \equiv \pm 1 \pmod 8$, all larger than $K$, with $\sum_{q \in S} 1/q \ge 1$.\leanref{exists_primeSet}
+\end{corollary}
+
+\begin{proof}
+We show by induction on $m$ that there is such a set with $\sum_{q \in S} 1/q \ge m/8$; the case $m = 8$ is the claim. For $m = 0$ take $S = \emptyset$. Given $S$ for $m$, let $N = \max(N_0, K, \max S)$ and replace $S$ by $S \cup Q_N$: the union is disjoint since the elements of $Q_N$ are larger than $N \ge \max S$, they are larger than $K$, and Proposition~\ref{prop:block} adds at least $\frac18$.\leanref{exists_primeSet_aux}
+\end{proof}
+
+\section{Proof of the main theorem}\label{sec:assembly}
+
+\begin{theorem}\label{thm:density}
+There is $X_0$ such that $2\abs{A_X} > X$ for every $X \ge X_0$. In particular (H) holds.\leanref{densityHypothesis_holds}
+\end{theorem}
+
+\begin{proof}
+Let $C_\star$ be the constant of Proposition~\ref{prop:star} and $D = 12C_\star + 12 > 0$. By Corollary~\ref{cor:primeset} with $K = \lceil e^D\rceil$, there is a finite set $S$ of primes $q \equiv \pm 1 \pmod 8$ with $\log q > D$ for every $q \in S$ and $\sum_{q \in S} 1/q \ge 1$. Let $Q = \prod_{q \in S} q$ and
+\[
+  X_0 = \max\bigl(3,\ \max S,\ 12Q,\ e^{D/2}\bigr).
+\]
+Let $X \ge X_0$, so that $\log X \ge D/2$, and assume for a contradiction that $2\abs{A_X} \le X$. Write $A = A_X$,
+\[
+  A' = \{x \in A : q \mid f(x) \text{ for some } q \in S\}, \qquad E = E_X(S),
+\]
+so that $A \subseteq A' \cup E$ and $\abs{A} \le \abs{A'} + \abs{E}$.
+\begin{itemize}[leftmargin=2em]
+  \item For $x \in A'$, some $q \in S$ divides $f(x)$, with $q \le \max S \le X$; Lemma~\ref{lem:sm}(c) gives $s_X(x) \ge \log q > D$. Since $s_X \ge 0$, $\sum_{x \in A} s_X(x) \ge D\abs{A'}$.
+  \item By Proposition~\ref{prop:sieve}, $\abs{E} \le Xe^{-2} + Q \le \frac{X}{3} + \frac{X}{12} = \frac{5X}{12}$, using $e^{2} \ge 1 + 2 = 3$ and $X \ge 12Q$.\leanref{exp_neg_two_le}
+\end{itemize}
+Now add the following five inequalities, each written as ``left-hand side minus right-hand side $\le 0$'':
+\begin{align*}
+  &X\log X - C_\star X + \textstyle\sum_{x \in A} s_X(x) \le 2\log X\cdot\abs{A} && \text{by } (\star),\\
+  &D\abs{A'} \le \textstyle\sum_{x \in A} s_X(x),\\
+  &D\bigl(\abs{A} - \abs{E}\bigr) \le D\abs{A'},\\
+  &(2\log X - D)\abs{A} \le (2\log X - D)\,X/2 && \text{since } 2\log X \ge D \text{ and } \abs{A} \le X/2,\\
+  &D\abs{E} \le D \cdot 5X/12.
+\end{align*}
+All the terms in $\abs{A}$, $\abs{A'}$, $\abs{E}$ and $\sum s_X$ cancel, and so does $X\log X$; what remains is
+\[
+  -C_\star X + \frac{D X}{2} - \frac{5DX}{12} = -C_\star X + \frac{DX}{12} = X \le 0,
+\]
+a contradiction since $X \ge 3$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+By Theorem~\ref{thm:density}, (H) holds, and Proposition~\ref{prop:reduction} concludes.\leanref{erdos_372}
+\end{proof}
+
+With the constants above, $C_\star \approx 101.6$, $D \approx 1231$ and $X_0 \ge e^{D/2} \approx 10^{267}$. These values are far beyond any computation, but numerically $2\abs{A_X} > X$ for every $11 \le X \le 3000$, and $\abs{A_X}/X \approx 0.70$ for $X$ between $10^3$ and $10^6$.
+
+\section{The Lean formalization}\label{sec:lean}
+
+The formal proof uses Lean~4 (version 4.33.1), Mathlib (commit \lean{0df444a}) and Formal Conjectures~\cite{FC, FCpaper} (commit \lean{599cfdf}), all pinned in the repository. It consists of about 2{,}100 lines in nine files, all in the namespace \lean{Erdos372Project}. The main theorem is stated as follows.
+
+\begin{lstlisting}
+theorem erdos_372 :
+    {n : ℕ | Nat.maxPrimeFac n > Nat.maxPrimeFac (n + 1) ∧
+      Nat.maxPrimeFac (n + 1) > Nat.maxPrimeFac (n + 2)}.Infinite
+
+theorem erdos_372_official : type_of% Erdos372.erdos_372
+\end{lstlisting}
+
+The second declaration checks that the statement is exactly the one of formal-conjectures: \texttt{type\_of\%{} Erdos372.erdos\_372} is the type of the theorem \lean{Erdos372.erdos_372} of that project, written by its authors, whose proof there is \lean{sorry} and is not used. The file \lean{lean/Verify.lean} lists the 45 finished theorems with \texttt{\#print axioms}, and the continuous integration fails if one of them depends on \lean{sorryAx} or on an axiom other than \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. For instance:
+
+\begin{lstlisting}
+'Erdos372Project.erdos_372' depends on axioms: [propext, Classical.choice, Quot.sound]
+\end{lstlisting}
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}l l >{\raggedright\arraybackslash}p{7.4cm}@{}}
+\toprule
+Section & File (\lean{lean/Erdos372/}) & Main declarations \\
+\midrule
+\ref{sec:reduction} & \lean{Reduction.lean} & \lean{IsPeak}, \lean{triplet}, \lean{exists_not_isPeak}, \lean{DensityHypothesis}, \\
+ & & \lean{erdos_372_of_densityHypothesis} \\
+\ref{sec:mertens} & \lean{Mertens.lean} & \lean{mertens_upper}, \lean{mertens_lower_pred} \\
+ & \lean{Character.lean} & \lean{chi}, \lean{abel_ineq}, \lean{Lchi}, \lean{Lchi_ge}, \lean{abs_sum_chi_log_le} \\
+ & \lean{MertensMod8.lean} & \lean{sum_chi_log_eq}, \lean{abs_sum_fChi_le}, \lean{sum_one_add_chi_vonMangoldt_le} \\
+\ref{sec:roots} & \lean{Roots.lean} & \lean{rootsUpTo}, \lean{card_rootsUpTo_le}, \lean{vonMangoldt_mul_card_rootsUpTo_le} \\
+\ref{sec:sieve} & \lean{Sieve.lean} & \lean{goodResidues}, \lean{card_sieve_le}, \lean{card_sieve_le_exp} \\
+\ref{sec:chebyshev} & \lean{ChebyshevStep.lean} & \lean{smoothWeight}, \lean{sm}, \lean{setA}, \lean{sum_sm_le}, \lean{star_inequality} \\
+\ref{sec:blocks} & \lean{Blocks.lean} & \lean{sum_block_ge}, \lean{sum_block_le}, \lean{block_ge}, \lean{exists_primeSet} \\
+\ref{sec:assembly} & \lean{Density.lean} & \lean{densityHypothesis_holds}, \lean{erdos_372}, \lean{erdos_372_official} \\
+\bottomrule
+\end{tabular}
+\caption{Correspondence between the sections of this article and the Lean files.}
+\end{table}
+
+The formal proofs follow the text closely; the main differences are bookkeeping. Natural-number subtraction is truncated in Lean, so $x^2 - 2$ is only meaningful for $x \ge 2$, which is why the hypotheses $x \ge 2$ appear. Real and natural-number divisions are kept apart, as in $\floor{N/d} \le N/d$. The existence statements of Propositions~\ref{prop:smupper} and~\ref{prop:star} are proved with an existential constant, while the text gives its value.
+
+Every non-trivial statement was also tested numerically before being formalized. The scripts of the repository (\lean{scripts/check_*.py}) check the exact statements and print the empirical constants quoted above; the continuous integration runs them in a quick mode.
+
+\section{Remarks}\label{sec:remarks}
+
+\subsection*{On the method}
+The proof is elementary: besides Chebyshev's bounds \ref{M:theta}--\ref{M:psitheta}, Stirling's lower bound and the supplementary law \ref{M:two}, it uses only the finite sieve of Section~\ref{sec:sieve}, an exact count by the Chinese remainder theorem. The weight $1 + \chi(p)$ replaces the non-vanishing of $L(1, \chi_8)$ by the explicit bound $L(N) \ge \frac13$, and Corollary~\ref{cor:primeset} uses only upper bounds for Mertens-type sums over blocks $(N, N^2]$, with the non-prime prime powers handled by \ref{M:psitheta}.
+
+The solutions lie in the family $n = x^2 - 2$, the family used by Balog~\cite{Bal01}. We have not compared the argument with Balog's paper, whose proof is described as using sieve methods; whether the present argument is already known is left open. The argument proves that $\abs{A_X} > X/2$ for all large $X$, but as written it only produces one solution $n \le X^2$ for each such $X$.
+
+\subsection*{Use of AI}
+The proof in the family $x^2 - 2$ was proposed by the language model Claude Fable~5.2 (Anthropic), in answers to prompts prepared by the author; a second round of the same model criticized the proof and proposed a formalization plan. The Lean formalization, the numerical checks and this article were written by Claude Opus~5.5 (Anthropic), under the direction of the author. No step was accepted on the word of a model: each statement was tested numerically, and the complete proof is checked by Lean. The mathematical argument has not yet been reviewed by a human expert.
+
+\begin{thebibliography}{10}
+
+\bibitem{Bal01}
+A.~Balog, \emph{On triplets with descending largest prime factors}, Studia Sci. Math. Hungar. \textbf{38} (2001), 45--50.
+
+\bibitem{EP78}
+P.~Erd\H{o}s and C.~Pomerance, \emph{On the largest prime factors of $n$ and $n+1$}, Aequationes Math. \textbf{17} (1978), 311--321.
+
+\bibitem{FC}
+The Formal Conjectures Authors, \emph{The Formal Conjectures Repository}, 2025, \url{https://github.com/google-deepmind/formal-conjectures}.
+
+\bibitem{FCpaper}
+M.~Firsching, P.~Lezeau, S.~Mercuri, M.~Z.~Horv\'ath, Y.~Dillies, C.~S\"onne, E.~Wieser, F.~Zhang, T.~Hubert, B.~Ag\"uera y~Arcas and P.~Kohli, \emph{Formal Conjectures: An Open and Evolving Benchmark for Verified Discovery in Mathematics}, preprint (2026), \href{https://arxiv.org/abs/2605.13171v1}{arXiv:2605.13171}.
+
+\bibitem{Kim20}
+S.~Kim, \emph{Two remarks on the largest prime factors of $n$ and $n+1$}, J. Integer Seq. \textbf{23} (2020), Article 20.10.1.
+
+\bibitem{Lean4}
+L.~de~Moura and S.~Ullrich, \emph{The Lean 4 theorem prover and programming language}, in: Automated Deduction -- CADE 28, Lecture Notes in Comput. Sci. \textbf{12699}, Springer, 2021, 625--635.
+
+\bibitem{Mathlib}
+The mathlib Community, \emph{The Lean mathematical library}, in: Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020), 367--381.
+
+\bibitem{TT19}
+T.~Tao and J.~Ter\"av\"ainen, \emph{Value patterns of multiplicative functions and related sequences}, preprint (2019), \href{https://arxiv.org/abs/1904.05096}{arXiv:1904.05096}.
+
+\end{thebibliography}
+
+\end{document}

@@ -3,7 +3,7 @@ import FormalConjecturesForMathlib.Data.Nat.MaxPrimeFac
 import Mathlib
 
 /-!
-# Track B, step 1: the family `n = x² − 2`, combinatorial core and reduction
+# The family `n = x² − 2`: combinatorial core and reduction (Section 3 of the article)
 
 With `n = x² − 2`, we have `n + 1 = (x − 1)(x + 1)` and `n + 2 = x²`, hence
 `P(n + 1) = max(P(x − 1), P(x + 1)) ≤ x + 1` and `P(n + 2) = P(x)`.
@@ -15,14 +15,13 @@ With `n = x² − 2`, we have `n + 1 = (x − 1)(x + 1)` and `n + 2 = x²`, henc
 * **Reduction**: the hypothesis `DensityHypothesis` (for infinitely many `X`, more than half of
   the `x ∈ [3, X]` have `P(x² − 2) > X + 1`) implies `erdos_372`.
 
-`DensityHypothesis` is the analytic part of the proof proposed by Fable in round 1 (Chebyshev on
-`∏ (x² − 2)`, Mertens for the primes `≡ ±1 (mod 8)`, then a second-moment or cofactor argument).
-It is proved in steps 2a to 3e (`Density.lean`); here it is an argument of the theorem, not an
-axiom. The family `x² − 2` is Balog's (2001).
+`DensityHypothesis` is the analytic part of the proof (Chebyshev's argument on `∏ (x² − 2)`,
+Mertens for the primes `≡ ±1 (mod 8)` and a finite sieve). It is proved in `Density.lean`; here
+it is an argument of the theorem, not an axiom. The family `x² − 2` is Balog's (2001).
 
 AI usage: statements and proofs written by Claude Opus 5.5 (`claude-opus-5-5`, claude.ai, effort
 set by the app), following the answers of Claude Fable 5.2 in round 1; checked by `lake build`
-and `#print axioms` in the CI. See `docs/usage-ia.md`.
+and `#print axioms` in the CI. See the README.
 -/
 
 namespace Erdos372Project
@@ -115,15 +114,15 @@ lemma exists_not_isPeak {A : Finset ℕ} {X : ℕ} (hA : ∀ x ∈ A, 3 ≤ x �
   rw [Nat.card_Icc] at hle
   omega
 
-/-- **Analytic hypothesis of Track B**: for infinitely many `X`, more than half of the
+/-- **Density hypothesis**: for infinitely many `X`, more than half of the
 integers `x ∈ [3, X]` have a prime factor of `x² − 2` larger than `X + 1`.
 Numerically, the proportion is about `0.70` for `X` from `10³` to `10⁶`
-(`scripts/verifie_m2_moins_2.py`). -/
+(`scripts/check_x2_minus_2.py`). -/
 def DensityHypothesis : Prop :=
   ∀ N : ℕ, ∃ X ≥ N,
     X < 2 * ((Finset.Icc 3 X).filter (fun x => X + 1 < maxPrimeFac (x ^ 2 - 2))).card
 
-/-- **Reduction of Track B**: `DensityHypothesis` implies `erdos_372`. -/
+/-- **Reduction**: `DensityHypothesis` implies `erdos_372`. -/
 theorem erdos_372_of_densityHypothesis (h : DensityHypothesis) :
     {n : ℕ | Nat.maxPrimeFac n > Nat.maxPrimeFac (n + 1) ∧
       Nat.maxPrimeFac (n + 1) > Nat.maxPrimeFac (n + 2)}.Infinite := by

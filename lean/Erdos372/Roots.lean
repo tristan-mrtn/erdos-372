@@ -2,7 +2,7 @@ import Mathlib
 import Erdos372.Character
 
 /-!
-# Track B, step 3a: roots of `x² ≡ 2` modulo `p^j` (lemma 1 of the round 2 critique)
+# Roots of `x² ≡ 2` modulo `p^j` (Section 5 of the article)
 
 Local facts about `f(x) = x² − 2`, with `rootsUpTo X d = {x ∈ [3, X] : d ∣ x² − 2}`, of
 cardinality `N_X(d)`:
@@ -21,11 +21,11 @@ cardinality `N_X(d)`:
 * `card_nonRoots_le` (for the sieve): if `q ≡ ±1 (mod 8)` is prime, at most `q − 2` residues
   `r ∈ [0, q)` satisfy `r² ≢ 2 (mod q)`.
 
-Numerical check done beforehand: `scripts/verifie_racines.py`.
+Numerical check done beforehand: `scripts/check_roots.py`.
 
 AI usage: statements and proofs written by Claude Opus 5.5 (`claude-opus-5-5`, claude.ai, effort
 set by the app), following the critique of Claude Fable 5.2 (round 2); checked by `lake build`
-and `#print axioms` in the CI. See `docs/usage-ia.md`.
+and `#print axioms` in the CI. See the README.
 -/
 
 namespace Erdos372Project
