@@ -21,6 +21,9 @@ jobs:
       - name: No sorry and no added axiom in the finished theorems
         working-directory: lean
         run: bash ../scripts/check_axioms.sh
+      - name: Every declaration replayed in the Lean kernel (leanchecker)
+        working-directory: lean
+        run: bash ../scripts/replay_kernel.sh
       # On failure in a PR, the Lean errors are copied into a comment of the PR:
       # this allows fixing them without Lean installed (Claude sessions have no Lean).
       - name: On failure, copy the Lean errors into a comment of the PR
@@ -38,6 +41,8 @@ jobs:
             (lake build 2>&1 || true) | grep -v -E '^(✔|info:)' | tail -n 150
             echo '--- axioms ---'
             (bash ../scripts/check_axioms.sh 2>&1 || true) | tail -n 40
+            echo '--- kernel replay ---'
+            (bash ../scripts/replay_kernel.sh 2>&1 || true) | tail -n 20
             echo '```'
           } > "$RUNNER_TEMP/comment.md"
           gh pr comment "$PR" --body-file "$RUNNER_TEMP/comment.md"
