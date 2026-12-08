@@ -1,48 +1,48 @@
 import Mathlib
 import Erdos372.MertensMod8
-import Erdos372.Tchebychev
+import Erdos372.ChebyshevStep
 
 /-!
-# Piste B, étape 3d : blocs de premiers `q ≡ ±1 (mod 8)`
+# Track B, step 3d: blocks of primes `q ≡ ±1 (mod 8)`
 
-À la place de la dichotomie du lemme 11 de la critique du tour 2 de Fable : on construit
-directement, pour tout `K`, un ensemble fini `S` de premiers `q ≡ ±1 (mod 8)`, tous `> K`, avec
-`∑_{q ∈ S} 1/q ≥ 1` (c'est ce que demande le crible de l'étape 3e).
+Instead of the dichotomy of lemma 11 of Fable's round 2 critique, we build directly, for every
+`K`, a finite set `S` of primes `q ≡ ±1 (mod 8)`, all `> K`, with `∑_{q ∈ S} 1/q ≥ 1` (this is
+what the sieve of step 3e needs).
 
-* `sum_vonMangoldt_div_ge` : `∑_{d ≤ N} Λ(d)/d ≥ log N − 1` (Mertens pour `Λ`, minoration :
-  `log N! = ∑_{d ≤ N} Λ(d) ⌊N/d⌋ ≤ N ∑ Λ(d)/d` et Stirling) ;
-* `sum_bloc_ge` : `∑_{N < d ≤ N²} (1 + χ₈(d)) Λ(d)/d ≥ log N − (13 log 4 + 65)` (avec la
-  minoration précédente, le lemme 5 en `N²` et le lemme 6 en `N`) ;
-* `sum_bloc_le` : la même somme est au plus `4 log N ∑_{q ∈ blocQ N} 1/q + 2B` si
-  `ψ(N²) − θ(N²) ≤ B N` : un premier `q ≡ ±1 (mod 8)` du bloc pèse au plus `4 log N / q`, un
-  premier `q ≡ ±3 (mod 8)` ne pèse rien, et les puissances non premières coûtent au plus
-  `2 (ψ − θ)(N²)/N` ;
-* `bloc_ge` : `∑_{q ∈ blocQ N} 1/q ≥ 1/8` pour `N` assez grand (Mathlib :
-  `ψ(x) − θ(x) ≤ C √x`) ;
-* `exists_ensemble` : par récurrence, des blocs disjoints successifs donnent l'ensemble `S`.
+* `sum_vonMangoldt_div_ge`: `∑_{d ≤ N} Λ(d)/d ≥ log N − 1` (Mertens for `Λ`, lower bound:
+  `log N! = ∑_{d ≤ N} Λ(d) ⌊N/d⌋ ≤ N ∑ Λ(d)/d` and Stirling);
+* `sum_block_ge`: `∑_{N < d ≤ N²} (1 + χ₈(d)) Λ(d)/d ≥ log N − (13 log 4 + 65)` (with the
+  previous lower bound, lemma 5 at `N²` and lemma 6 at `N`);
+* `sum_block_le`: the same sum is at most `4 log N ∑_{q ∈ blockPrimes N} 1/q + 2B` if
+  `ψ(N²) − θ(N²) ≤ B N`: a prime `q ≡ ±1 (mod 8)` of the block weighs at most `4 log N / q`, a
+  prime `q ≡ ±3 (mod 8)` weighs nothing, and the prime powers that are not prime cost at most
+  `2 (ψ − θ)(N²)/N`;
+* `block_ge`: `∑_{q ∈ blockPrimes N} 1/q ≥ 1/8` for `N` large enough (Mathlib:
+  `ψ(x) − θ(x) ≤ C √x`);
+* `exists_primeSet`: by induction, successive disjoint blocks give the set `S`.
 
-Vérification numérique préalable : `scripts/verifie_blocs.py`.
+Numerical check done beforehand: `scripts/verifie_blocs.py`.
 
-Usage de l'IA : énoncés et preuves rédigés par Claude Opus 5.5 (`claude-opus-5-5`, claude.ai,
-effort réglé par l'application), d'après la critique et le plan Lean de Claude Fable 5.2
-(tour 2) ; vérifiés par `lake build` et `#print axioms` dans la CI. Voir `docs/usage-ia.md`.
+AI usage: statements and proofs written by Claude Opus 5.5 (`claude-opus-5-5`, claude.ai, effort
+set by the app), following the critique and the Lean plan of Claude Fable 5.2 (round 2); checked
+by `lake build` and `#print axioms` in the CI. See `docs/usage-ia.md`.
 -/
 
-namespace Erdos372Projet
+namespace Erdos372Project
 
 open Finset
 open scoped ArithmeticFunction.vonMangoldt
 
-/- ### Mertens pour `Λ`, minoration -/
+/- ### Mertens for `Λ`, lower bound -/
 
-/-- `∑_{d ≤ N} Λ(d) ⌊N/d⌋ = ∑_{n ≤ N} log n`, car `log = Λ ∗ 1`. -/
+/-- `∑_{d ≤ N} Λ(d) ⌊N/d⌋ = ∑_{n ≤ N} log n`, since `log = Λ ∗ 1`. -/
 lemma sum_vonMangoldt_mul_div_eq (N : ℕ) :
     ∑ d ∈ Ioc 0 N, Λ d * ((N / d : ℕ) : ℝ) = ∑ n ∈ Ioc 0 N, Real.log n := by
   rw [← ArithmeticFunction.sum_Ioc_mul_zeta_eq_sum Λ N]
   refine Finset.sum_congr rfl fun n _ => ?_
   rw [ArithmeticFunction.coe_mul_zeta_apply, ArithmeticFunction.vonMangoldt_sum]
 
-/-- **Mertens pour `Λ`, minoration** : `log N − 1 ≤ ∑_{d ≤ N} Λ(d)/d` pour `N ≥ 1`. -/
+/-- **Mertens for `Λ`, lower bound**: `log N − 1 ≤ ∑_{d ≤ N} Λ(d)/d` for `N ≥ 1`. -/
 theorem sum_vonMangoldt_div_ge {N : ℕ} (hN : 1 ≤ N) :
     Real.log N - 1 ≤ ∑ d ∈ Ioc 0 N, Λ d / d := by
   have hN' : (0 : ℝ) < N := Nat.cast_pos.mpr (by omega)
@@ -62,11 +62,11 @@ theorem sum_vonMangoldt_div_ge {N : ℕ} (hN : 1 ≤ N) :
     linarith
   exact le_of_mul_le_mul_left key hN'
 
-/- ### Minoration sur un bloc `]N, N²]` -/
+/- ### Lower bound on a block `]N, N²]` -/
 
-/-- **Minoration sur un bloc** : pour `N ≥ 1`,
+/-- **Lower bound on a block**: for `N ≥ 1`,
 `log N − (13 log 4 + 65) ≤ ∑_{N < d ≤ N²} (1 + χ₈(d)) Λ(d)/d`. -/
-theorem sum_bloc_ge {N : ℕ} (hN : 1 ≤ N) :
+theorem sum_block_ge {N : ℕ} (hN : 1 ≤ N) :
     Real.log N - (13 * Real.log 4 + 65) ≤ ∑ d ∈ Ioc N (N ^ 2), (1 + chi d) * Λ d / d := by
   have hNN : N ≤ N ^ 2 := by nlinarith
   have h1N2 : 1 ≤ N ^ 2 := le_trans hN hNN
@@ -88,17 +88,17 @@ theorem sum_bloc_ge {N : ℕ} (hN : 1 ≤ N) :
     exact (Real.log_pow (N : ℝ) 2).trans (by norm_num)
   linarith
 
-/- ### Majoration sur un bloc -/
+/- ### Upper bound on a block -/
 
-/-- Les premiers `q ≡ ±1 (mod 8)` de `]N, N²]`. -/
-def blocQ (N : ℕ) : Finset ℕ :=
+/-- The primes `q ≡ ±1 (mod 8)` of `]N, N²]`. -/
+def blockPrimes (N : ℕ) : Finset ℕ :=
   (Ioc N (N ^ 2)).filter (fun q => q.Prime ∧ (q % 8 = 1 ∨ q % 8 = 7))
 
-lemma mem_blocQ {N q : ℕ} :
-    q ∈ blocQ N ↔ (N < q ∧ q ≤ N ^ 2) ∧ q.Prime ∧ (q % 8 = 1 ∨ q % 8 = 7) := by
-  simp only [blocQ, Finset.mem_filter, Finset.mem_Ioc]
+lemma mem_blockPrimes {N q : ℕ} :
+    q ∈ blockPrimes N ↔ (N < q ∧ q ≤ N ^ 2) ∧ q.Prime ∧ (q % 8 = 1 ∨ q % 8 = 7) := by
+  simp only [blockPrimes, Finset.mem_filter, Finset.mem_Ioc]
 
-/-- Pour un premier `q ≠ 2`, `1 + χ₈(q)` vaut `2` si `q ≡ ±1 (mod 8)` et `0` sinon. -/
+/-- For a prime `q ≠ 2`, `1 + χ₈(q)` is `2` if `q ≡ ±1 (mod 8)` and `0` otherwise. -/
 lemma one_add_chi_prime {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) :
     1 + chi q = if q % 8 = 1 ∨ q % 8 = 7 then 2 else 0 := by
   have hodd : ¬ q % 2 = 0 := by
@@ -108,9 +108,9 @@ lemma one_add_chi_prime {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) :
   rw [chi_eq, if_neg hodd]
   split_ifs <;> norm_num
 
-/-- Terme premier d'un bloc : `(1 + χ₈(q)) Λ(q)/q ≤ 4 log N · 1/q` si `q ≡ ±1 (mod 8)`, et `0`
-sinon (pour `N ≥ 2`, donc `q ≠ 2`). -/
-lemma terme_premier_le {N d : ℕ} (hN : 2 ≤ N) (hd : d ∈ Ioc N (N ^ 2)) :
+/-- Prime term of a block: `(1 + χ₈(q)) Λ(q)/q ≤ 4 log N · 1/q` if `q ≡ ±1 (mod 8)`, and `0`
+otherwise (for `N ≥ 2`, so `q ≠ 2`). -/
+lemma prime_term_le {N d : ℕ} (hN : 2 ≤ N) (hd : d ∈ Ioc N (N ^ 2)) :
     (if d.Prime then (1 + chi d) * Λ d / d else 0)
       ≤ 4 * Real.log N * (if d.Prime ∧ (d % 8 = 1 ∨ d % 8 = 7) then 1 / (d : ℝ) else 0) := by
   have hNd : N < d := (mem_Ioc.mp hd).1
@@ -136,8 +136,8 @@ lemma terme_premier_le {N d : ℕ} (hN : 2 ≤ N) (hd : d ∈ Ioc N (N ^ 2)) :
     rw [if_neg hp, if_neg hc]
     simp
 
-/-- Terme non premier d'un bloc : `(1 + χ₈(d)) Λ(d)/d ≤ (2/N) Λ(d)` pour `d > N`. -/
-lemma terme_non_premier_le {N d : ℕ} (hN : 2 ≤ N) (hd : d ∈ Ioc N (N ^ 2)) :
+/-- Non-prime term of a block: `(1 + χ₈(d)) Λ(d)/d ≤ (2/N) Λ(d)` for `d > N`. -/
+lemma nonprime_term_le {N d : ℕ} (hN : 2 ≤ N) (hd : d ∈ Ioc N (N ^ 2)) :
     (if ¬ d.Prime then (1 + chi d) * Λ d / d else 0)
       ≤ 2 / (N : ℝ) * (if ¬ d.Prime then Λ d else 0) := by
   by_cases hp : d.Prime
@@ -155,20 +155,20 @@ lemma terme_non_premier_le {N d : ℕ} (hN : 2 ≤ N) (hd : d ∈ Ioc N (N ^ 2))
       _ ≤ 2 * Λ d / N := div_le_div_of_nonneg_right h1 hN0.le
       _ = 2 / (N : ℝ) * Λ d := by ring
 
-/-- `∑_{d ≤ M, d non premier} Λ(d) = ψ(M) − θ(M)` (Mathlib). -/
+/-- `∑_{d ≤ M, d not prime} Λ(d) = ψ(M) − θ(M)` (Mathlib). -/
 lemma sum_not_prime_eq (M : ℕ) :
     ∑ d ∈ Ioc 0 M, (if ¬ d.Prime then Λ d else 0)
       = Chebyshev.psi (M : ℝ) - Chebyshev.theta (M : ℝ) := by
   rw [Chebyshev.psi_sub_theta_eq_sum_not_prime, Nat.floor_natCast, sum_filter]
 
-/-- **Majoration sur un bloc** : si `ψ(N²) − θ(N²) ≤ B N` et `N ≥ 2`, alors
-`∑_{N < d ≤ N²} (1 + χ₈(d)) Λ(d)/d ≤ 4 log N ∑_{q ∈ blocQ N} 1/q + 2B`. -/
-theorem sum_bloc_le {N : ℕ} (hN : 2 ≤ N) {B : ℝ}
+/-- **Upper bound on a block**: if `ψ(N²) − θ(N²) ≤ B N` and `N ≥ 2`, then
+`∑_{N < d ≤ N²} (1 + χ₈(d)) Λ(d)/d ≤ 4 log N ∑_{q ∈ blockPrimes N} 1/q + 2B`. -/
+theorem sum_block_le {N : ℕ} (hN : 2 ≤ N) {B : ℝ}
     (hψ : Chebyshev.psi ((N ^ 2 : ℕ) : ℝ) - Chebyshev.theta ((N ^ 2 : ℕ) : ℝ) ≤ B * N) :
     ∑ d ∈ Ioc N (N ^ 2), (1 + chi d) * Λ d / d
-      ≤ 4 * Real.log N * ∑ q ∈ blocQ N, 1 / (q : ℝ) + 2 * B := by
+      ≤ 4 * Real.log N * ∑ q ∈ blockPrimes N, 1 / (q : ℝ) + 2 * B := by
   have hN0 : (0 : ℝ) < N := by exact_mod_cast (show 0 < N by omega)
-  -- partie première et partie non première
+  -- prime part and non-prime part
   have hdec : ∑ d ∈ Ioc N (N ^ 2), (1 + chi d) * Λ d / d
       = ∑ d ∈ Ioc N (N ^ 2), (if d.Prime then (1 + chi d) * Λ d / d else 0)
         + ∑ d ∈ Ioc N (N ^ 2), (if ¬ d.Prime then (1 + chi d) * Λ d / d else 0) := by
@@ -178,18 +178,18 @@ theorem sum_bloc_le {N : ℕ} (hN : 2 ≤ N) {B : ℝ}
     · rw [if_pos hp, if_neg (not_not.mpr hp), add_zero]
     · rw [if_neg hp, if_pos hp, zero_add]
   have hP : ∑ d ∈ Ioc N (N ^ 2), (if d.Prime then (1 + chi d) * Λ d / d else 0)
-      ≤ 4 * Real.log N * ∑ q ∈ blocQ N, 1 / (q : ℝ) := by
+      ≤ 4 * Real.log N * ∑ q ∈ blockPrimes N, 1 / (q : ℝ) := by
     calc ∑ d ∈ Ioc N (N ^ 2), (if d.Prime then (1 + chi d) * Λ d / d else 0)
         ≤ ∑ d ∈ Ioc N (N ^ 2),
             4 * Real.log N * (if d.Prime ∧ (d % 8 = 1 ∨ d % 8 = 7) then 1 / (d : ℝ) else 0) :=
-          sum_le_sum fun d hd => terme_premier_le hN hd
-      _ = 4 * Real.log N * ∑ q ∈ blocQ N, 1 / (q : ℝ) := by
-          rw [← mul_sum, blocQ, sum_filter]
+          sum_le_sum fun d hd => prime_term_le hN hd
+      _ = 4 * Real.log N * ∑ q ∈ blockPrimes N, 1 / (q : ℝ) := by
+          rw [← mul_sum, blockPrimes, sum_filter]
   have hNP : ∑ d ∈ Ioc N (N ^ 2), (if ¬ d.Prime then (1 + chi d) * Λ d / d else 0)
       ≤ 2 * B := by
     calc ∑ d ∈ Ioc N (N ^ 2), (if ¬ d.Prime then (1 + chi d) * Λ d / d else 0)
         ≤ ∑ d ∈ Ioc N (N ^ 2), 2 / (N : ℝ) * (if ¬ d.Prime then Λ d else 0) :=
-          sum_le_sum fun d hd => terme_non_premier_le hN hd
+          sum_le_sum fun d hd => nonprime_term_le hN hd
       _ = 2 / (N : ℝ) * ∑ d ∈ Ioc N (N ^ 2), (if ¬ d.Prime then Λ d else 0) := by
           rw [mul_sum]
       _ ≤ 2 / (N : ℝ) * ∑ d ∈ Ioc 0 (N ^ 2), (if ¬ d.Prime then Λ d else 0) := by
@@ -210,10 +210,10 @@ theorem sum_bloc_le {N : ℕ} (hN : 2 ≤ N) {B : ℝ}
   rw [hdec]
   linarith
 
-/- ### Un bloc assez loin pèse au moins `1/8` -/
+/- ### A block far enough weighs at least `1/8` -/
 
-/-- **Blocs** : il existe `N₀` tel que `∑_{q ∈ blocQ N} 1/q ≥ 1/8` pour tout `N ≥ N₀`. -/
-theorem bloc_ge : ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → (1 : ℝ) / 8 ≤ ∑ q ∈ blocQ N, 1 / (q : ℝ) := by
+/-- **Blocks**: there is `N₀` such that `∑_{q ∈ blockPrimes N} 1/q ≥ 1/8` for every `N ≥ N₀`. -/
+theorem block_ge : ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → (1 : ℝ) / 8 ≤ ∑ q ∈ blockPrimes N, 1 / (q : ℝ) := by
   obtain ⟨C₁, hC₁⟩ := Chebyshev.psi_sub_theta_le_mul_sqrt
   have hlog4 : 0 ≤ Real.log 4 := Real.log_nonneg (by norm_num)
   have hB0 : 0 ≤ max C₁ 0 := le_max_right C₁ 0
@@ -239,21 +239,21 @@ theorem bloc_ge : ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → (1 : ℝ) / 8 ≤ 
     rw [hsq] at h
     have : C₁ * N ≤ max C₁ 0 * N := mul_le_mul_of_nonneg_right (le_max_left C₁ 0) hN0.le
     linarith
-  have hlow := sum_bloc_ge (by omega : 1 ≤ N)
-  have hup := sum_bloc_le hN2 hψ
+  have hlow := sum_block_ge (by omega : 1 ≤ N)
+  have hup := sum_block_le hN2 hψ
   have hpos : 0 < Real.log N := by linarith
-  have key : Real.log N * (1 / 8) ≤ Real.log N * ∑ q ∈ blocQ N, 1 / (q : ℝ) := by
+  have key : Real.log N * (1 / 8) ≤ Real.log N * ∑ q ∈ blockPrimes N, 1 / (q : ℝ) := by
     linarith
   exact le_of_mul_le_mul_left key hpos
 
-/- ### Ensemble fini de premiers pour le crible -/
+/- ### Finite set of primes for the sieve -/
 
-/-- Pour tous `K` et `m`, il existe un ensemble fini `S` de premiers `q ≡ ±1 (mod 8)`, tous
-`> K`, avec `∑_{q ∈ S} 1/q ≥ m/8` : on ajoute un bloc `]N, N²]` situé au-delà de `K` et de `S`. -/
-theorem exists_ensemble_aux (K m : ℕ) :
+/-- For all `K` and `m`, there is a finite set `S` of primes `q ≡ ±1 (mod 8)`, all `> K`, with
+`∑_{q ∈ S} 1/q ≥ m/8`: we add a block `]N, N²]` beyond `K` and `S`. -/
+theorem exists_primeSet_aux (K m : ℕ) :
     ∃ S : Finset ℕ, (∀ q ∈ S, q.Prime ∧ (q % 8 = 1 ∨ q % 8 = 7) ∧ K < q)
       ∧ (m : ℝ) / 8 ≤ ∑ q ∈ S, 1 / (q : ℝ) := by
-  obtain ⟨N₀, hN₀⟩ := bloc_ge
+  obtain ⟨N₀, hN₀⟩ := block_ge
   induction m with
   | zero => exact ⟨∅, by simp, by simp⟩
   | succ m ih =>
@@ -263,16 +263,16 @@ theorem exists_ensemble_aux (K m : ℕ) :
         le_trans (le_max_left K (S.sup id)) (le_max_right N₀ _),
         fun q hq => le_trans (Finset.le_sup (f := id) hq)
           (le_trans (le_max_right K (S.sup id)) (le_max_right N₀ _))⟩
-    have hdisj : Disjoint S (blocQ N) := by
+    have hdisj : Disjoint S (blockPrimes N) := by
       rw [Finset.disjoint_left]
       intro q hqS hqB
-      have h1 : N < q := (mem_blocQ.mp hqB).1.1
+      have h1 : N < q := (mem_blockPrimes.mp hqB).1.1
       have h2 := hSN q hqS
       omega
-    refine ⟨S ∪ blocQ N, fun q hq => ?_, ?_⟩
+    refine ⟨S ∪ blockPrimes N, fun q hq => ?_, ?_⟩
     · rcases Finset.mem_union.mp hq with h | h
       · exact hS q h
-      · have h' := mem_blocQ.mp h
+      · have h' := mem_blockPrimes.mp h
         have h1 : N < q := h'.1.1
         exact ⟨h'.2.1, h'.2.2, by omega⟩
     · rw [Finset.sum_union hdisj]
@@ -280,14 +280,14 @@ theorem exists_ensemble_aux (K m : ℕ) :
       have hcast : ((m + 1 : ℕ) : ℝ) = (m : ℝ) + 1 := Nat.cast_succ m
       linarith
 
-/-- **Ensemble de premiers pour le crible** : pour tout `K`, il existe un ensemble fini `S` de
-premiers `q ≡ ±1 (mod 8)`, tous `> K`, avec `∑_{q ∈ S} 1/q ≥ 1`. -/
-theorem exists_ensemble (K : ℕ) :
+/-- **Set of primes for the sieve**: for every `K`, there is a finite set `S` of primes
+`q ≡ ±1 (mod 8)`, all `> K`, with `∑_{q ∈ S} 1/q ≥ 1`. -/
+theorem exists_primeSet (K : ℕ) :
     ∃ S : Finset ℕ, (∀ q ∈ S, q.Prime ∧ (q % 8 = 1 ∨ q % 8 = 7) ∧ K < q)
       ∧ 1 ≤ ∑ q ∈ S, 1 / (q : ℝ) := by
-  obtain ⟨S, hS, hsum⟩ := exists_ensemble_aux K 8
+  obtain ⟨S, hS, hsum⟩ := exists_primeSet_aux K 8
   refine ⟨S, hS, ?_⟩
   have h8 : ((8 : ℕ) : ℝ) / 8 = 1 := by norm_num
   linarith
 
-end Erdos372Projet
+end Erdos372Project

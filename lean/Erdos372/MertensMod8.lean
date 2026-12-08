@@ -1,39 +1,39 @@
 import Mathlib
 import Erdos372.Mertens
-import Erdos372.Caractere
+import Erdos372.Character
 
 /-!
-# Piste B, étape 2c : Mertens pour les premiers `≡ ±1 (mod 8)` (majoration)
+# Track B, step 2c: Mertens for the primes `≡ ±1 (mod 8)` (upper bound)
 
-Lemmes 4 à 6 de la critique du tour 2 de Fable, en sommes finies, avec la fonction de
-von Mangoldt `Λ` de Mathlib (`ArithmeticFunction.vonMangoldt`) :
+Lemmas 4 to 6 of Fable's round 2 critique, with finite sums, using Mathlib's von Mangoldt
+function `Λ` (`ArithmeticFunction.vonMangoldt`):
 
-* `sum_chi_log_eq` (lemme 4) : `∑_{n ≤ N} χ₈(n) log n / n = ∑_{d ≤ N} χ₈(d) Λ(d)/d · Lchi ⌊N/d⌋`,
-  par la convolée de Dirichlet `(χ₈ Λ / n) ∗ (χ₈ / n) = χ₈ log / n` et l'échange de sommes
-  `ArithmeticFunction.sum_Ioc_mul_eq_sum_sum` de Mathlib ;
-* `abs_sum_fChi_le` (lemme 5) : `|∑_{d ≤ N} χ₈(d) Λ(d)/d| ≤ 3 (2 + 2 (log 4 + 4))`, car
-  `|Lchi ⌊N/d⌋ − Lchi N| ≤ 2d/N`, `ψ(N) ≤ (log 4 + 4) N` (Mathlib) et `Lchi N ≥ 1/3` ;
-* `sum_vonMangoldt_div_le` : `∑_{d ≤ N} Λ(d)/d ≤ log N + log 4 + 4` (Mertens pour `Λ`, par
-  `log = Λ ∗ 1`) ;
-* `sum_one_add_chi_vonMangoldt_le` (lemme 6) :
-  `∑_{d ≤ N} (1 + χ₈(d)) Λ(d)/d ≤ log N + 7 log 4 + 34` ;
-* `sum_primesLE_one_add_chi_le` : la même borne pour `∑_{p ≤ N} (1 + χ₈(p)) log p / p`, où le
-  poids `1 + χ₈(p)` vaut `2` si `p ≡ ±1 (mod 8)`, `0` si `p ≡ ±3 (mod 8)` et `1` pour `p = 2`.
+* `sum_chi_log_eq` (lemma 4): `∑_{n ≤ N} χ₈(n) log n / n = ∑_{d ≤ N} χ₈(d) Λ(d)/d · Lchi ⌊N/d⌋`,
+  by the Dirichlet convolution `(χ₈ Λ / n) ∗ (χ₈ / n) = χ₈ log / n` and Mathlib's exchange of
+  sums `ArithmeticFunction.sum_Ioc_mul_eq_sum_sum`;
+* `abs_sum_fChi_le` (lemma 5): `|∑_{d ≤ N} χ₈(d) Λ(d)/d| ≤ 3 (2 + 2 (log 4 + 4))`, since
+  `|Lchi ⌊N/d⌋ − Lchi N| ≤ 2d/N`, `ψ(N) ≤ (log 4 + 4) N` (Mathlib) and `Lchi N ≥ 1/3`;
+* `sum_vonMangoldt_div_le`: `∑_{d ≤ N} Λ(d)/d ≤ log N + log 4 + 4` (Mertens for `Λ`, by
+  `log = Λ ∗ 1`);
+* `sum_one_add_chi_vonMangoldt_le` (lemma 6):
+  `∑_{d ≤ N} (1 + χ₈(d)) Λ(d)/d ≤ log N + 7 log 4 + 34`;
+* `sum_primesLE_one_add_chi_le`: the same bound for `∑_{p ≤ N} (1 + χ₈(p)) log p / p`, where the
+  weight `1 + χ₈(p)` is `2` if `p ≡ ±1 (mod 8)`, `0` if `p ≡ ±3 (mod 8)` and `1` for `p = 2`.
 
-Les constantes ne sont pas optimisées : seule compte leur indépendance en `N`. Vérification
-numérique préalable : `scripts/verifie_mertens_mod8.py`.
+The constants are not optimized: only their independence of `N` matters. Numerical check done
+beforehand: `scripts/verifie_mertens_mod8.py`.
 
-Usage de l'IA : énoncés et preuves rédigés par Claude Opus 5.5 (`claude-opus-5-5`, claude.ai,
-effort réglé par l'application), d'après la critique de Claude Fable 5.2 (tour 2) ; vérifiés par
-`lake build` et `#print axioms` dans la CI. Voir `docs/usage-ia.md`.
+AI usage: statements and proofs written by Claude Opus 5.5 (`claude-opus-5-5`, claude.ai, effort
+set by the app), following the critique of Claude Fable 5.2 (round 2); checked by `lake build`
+and `#print axioms` in the CI. See `docs/usage-ia.md`.
 -/
 
-namespace Erdos372Projet
+namespace Erdos372Project
 
 open Finset
 open scoped ArithmeticFunction.vonMangoldt
 
-/-! ### Les fonctions arithmétiques `χ₈ Λ / n` et `χ₈ / n` -/
+/- ### The arithmetic functions `χ₈ Λ / n` and `χ₈ / n` -/
 
 /-- `d ↦ χ₈(d) Λ(d) / d`. -/
 noncomputable def fChi : ArithmeticFunction ℝ := ⟨fun n => chi n * (Λ n / n), by simp⟩
@@ -45,8 +45,8 @@ lemma fChi_apply (n : ℕ) : fChi n = chi n * (Λ n / n) := rfl
 
 lemma gChi_apply (n : ℕ) : gChi n = chi n / n := rfl
 
-/-- Convolée de Dirichlet : `(χ₈ Λ / n) ∗ (χ₈ / n) = χ₈ log / n`, car `χ₈` est complètement
-multiplicatif et `∑_{d ∣ n} Λ(d) = log n`. -/
+/-- Dirichlet convolution: `(χ₈ Λ / n) ∗ (χ₈ / n) = χ₈ log / n`, since `χ₈` is completely
+multiplicative and `∑_{d ∣ n} Λ(d) = log n`. -/
 lemma fChi_mul_gChi (n : ℕ) : (fChi * gChi) n = chi n * (Real.log n / n) := by
   rw [ArithmeticFunction.mul_apply]
   have hterm : ∀ x ∈ n.divisorsAntidiagonal, fChi x.1 * gChi x.2 = chi n / n * Λ x.1 := by
@@ -60,7 +60,7 @@ lemma fChi_mul_gChi (n : ℕ) : (fChi * gChi) n = chi n * (Real.log n / n) := by
   rw [hsum, ArithmeticFunction.vonMangoldt_sum]
   ring
 
-/-- **Lemme 4** (identité de convolution) :
+/-- **Lemma 4** (convolution identity):
 `∑_{n ≤ N} χ₈(n) log n / n = ∑_{d ≤ N} χ₈(d) Λ(d)/d · Lchi ⌊N/d⌋`. -/
 lemma sum_chi_log_eq (N : ℕ) :
     ∑ n ∈ Ioc 0 N, chi n * (Real.log n / n) = ∑ d ∈ Ioc 0 N, fChi d * Lchi (N / d) :=
@@ -70,7 +70,7 @@ lemma sum_chi_log_eq (N : ℕ) :
         ArithmeticFunction.sum_Ioc_mul_eq_sum_sum fChi gChi N
     _ = ∑ d ∈ Ioc 0 N, fChi d * Lchi (N / d) := rfl
 
-/-! ### Majorations élémentaires -/
+/- ### Elementary upper bounds -/
 
 /-- `|χ₈(d) Λ(d)/d| ≤ Λ(d)/d`. -/
 lemma abs_fChi_le (d : ℕ) : |fChi d| ≤ Λ d / d := by
@@ -78,7 +78,7 @@ lemma abs_fChi_le (d : ℕ) : |fChi d| ≤ Λ d / d := by
   rw [fChi_apply, abs_mul, abs_of_nonneg h0]
   exact mul_le_of_le_one_left h0 (abs_chi_le_one d)
 
-/-- Borne de Tchebychev pour `ψ` (Mathlib) : `∑_{d ≤ N} Λ(d) ≤ (log 4 + 4) N`. -/
+/-- Chebyshev's bound for `ψ` (Mathlib): `∑_{d ≤ N} Λ(d) ≤ (log 4 + 4) N`. -/
 lemma sum_vonMangoldt_le (N : ℕ) : ∑ d ∈ Ioc 0 N, Λ d ≤ (Real.log 4 + 4) * N := by
   have h := Chebyshev.psi_le_const_mul_self (Nat.cast_nonneg N : (0 : ℝ) ≤ N)
   have e : Chebyshev.psi N = ∑ d ∈ Ioc 0 N, Λ d := by
@@ -102,13 +102,13 @@ lemma abs_Lchi_div_sub_le {N d : ℕ} (hd : 0 < d) (hN : 0 < N) :
   calc |Lchi (N / d) - Lchi N| = |Lchi N - Lchi (N / d)| := abs_sub_comm _ _
     _ ≤ 2 * d / N := h1.trans h3
 
-/-! ### Lemme 5 : `∑ χ₈(d) Λ(d)/d` est bornée -/
+/- ### Lemma 5: `∑ χ₈(d) Λ(d)/d` is bounded -/
 
-/-- **Lemme 5** : `|∑_{d ≤ N} χ₈(d) Λ(d)/d| ≤ 3 (2 + 2 (log 4 + 4))`.
+/-- **Lemma 5**: `|∑_{d ≤ N} χ₈(d) Λ(d)/d| ≤ 3 (2 + 2 (log 4 + 4))`.
 
-On écrit `∑_{n ≤ N} χ₈(n) log n / n = Lchi N · S + E` (lemme 4), avec
-`S = ∑_{d ≤ N} χ₈(d) Λ(d)/d` et `|E| ≤ ∑_{d ≤ N} Λ(d)/d · 2d/N = 2 ψ(N)/N ≤ 2 (log 4 + 4)` ;
-le membre de gauche est borné par `2` et `Lchi N ≥ 1/3`. -/
+We write `∑_{n ≤ N} χ₈(n) log n / n = Lchi N · S + E` (lemma 4), with
+`S = ∑_{d ≤ N} χ₈(d) Λ(d)/d` and `|E| ≤ ∑_{d ≤ N} Λ(d)/d · 2d/N = 2 ψ(N)/N ≤ 2 (log 4 + 4)`;
+the left-hand side is bounded by `2` and `Lchi N ≥ 1/3`. -/
 theorem abs_sum_fChi_le (N : ℕ) :
     |∑ d ∈ Ioc 0 N, fChi d| ≤ 3 * (2 + 2 * (Real.log 4 + 4)) := by
   have hlog4 : 0 ≤ Real.log 4 := Real.log_nonneg (by norm_num)
@@ -116,7 +116,7 @@ theorem abs_sum_fChi_le (N : ℕ) :
   · rw [Finset.Ioc_self, Finset.sum_empty, abs_zero]
     linarith
   have hN' : (0 : ℝ) < N := Nat.cast_pos.mpr hN
-  -- Erreur commise en remplaçant `Lchi ⌊N/d⌋` par `Lchi N`.
+  -- Error made by replacing `Lchi ⌊N/d⌋` with `Lchi N`.
   have hE : |∑ d ∈ Ioc 0 N, fChi d * (Lchi (N / d) - Lchi N)| ≤ 2 * (Real.log 4 + 4) := by
     calc |∑ d ∈ Ioc 0 N, fChi d * (Lchi (N / d) - Lchi N)|
         ≤ ∑ d ∈ Ioc 0 N, |fChi d * (Lchi (N / d) - Lchi N)| := Finset.abs_sum_le_sum_abs _ _
@@ -135,7 +135,7 @@ theorem abs_sum_fChi_le (N : ℕ) :
           mul_le_mul_of_nonneg_left (sum_vonMangoldt_le N) (by positivity)
       _ = 2 * (Real.log 4 + 4) * ((N : ℝ) / N) := by ring
       _ = 2 * (Real.log 4 + 4) := by rw [div_self hN'.ne', mul_one]
-  -- `∑_{n ≤ N} χ₈(n) log n / n = Lchi N · S + E`, de valeur absolue au plus `2`.
+  -- `∑_{n ≤ N} χ₈(n) log n / n = Lchi N · S + E`, of absolute value at most `2`.
   have hT : ∑ n ∈ Ioc 0 N, chi n * (Real.log n / n)
       = Lchi N * (∑ d ∈ Ioc 0 N, fChi d)
         + ∑ d ∈ Ioc 0 N, fChi d * (Lchi (N / d) - Lchi N) := by
@@ -151,17 +151,17 @@ theorem abs_sum_fChi_le (N : ℕ) :
       (-∑ d ∈ Ioc 0 N, fChi d * (Lchi (N / d) - Lchi N))
     rw [add_neg_cancel_right, abs_neg] at h
     linarith
-  -- On divise par `Lchi N ≥ 1/3`.
+  -- Divide by `Lchi N ≥ 1/3`.
   have hL := Lchi_ge (by omega : 1 ≤ N)
   rw [abs_mul, abs_of_pos (by linarith : (0 : ℝ) < Lchi N)] at hLS
   have hS := abs_nonneg (∑ d ∈ Ioc 0 N, fChi d)
   nlinarith [mul_le_mul_of_nonneg_right hL hS]
 
-/-! ### Mertens pour `Λ` et lemme 6 -/
+/- ### Mertens for `Λ` and lemma 6 -/
 
-/-- **Mertens pour `Λ`** : `∑_{d ≤ N} Λ(d)/d ≤ log N + log 4 + 4` pour `N ≥ 1`.
+/-- **Mertens for `Λ`**: `∑_{d ≤ N} Λ(d)/d ≤ log N + log 4 + 4` for `N ≥ 1`.
 
-`∑_{d ≤ N} Λ(d) ⌊N/d⌋ = ∑_{n ≤ N} log n ≤ N log N` (car `log = Λ ∗ 1`), `⌊N/d⌋ ≥ N/d − 1` et
+`∑_{d ≤ N} Λ(d) ⌊N/d⌋ = ∑_{n ≤ N} log n ≤ N log N` (since `log = Λ ∗ 1`), `⌊N/d⌋ ≥ N/d − 1` and
 `ψ(N) ≤ (log 4 + 4) N`. -/
 theorem sum_vonMangoldt_div_le {N : ℕ} (hN : 1 ≤ N) :
     ∑ d ∈ Ioc 0 N, Λ d / d ≤ Real.log N + (Real.log 4 + 4) := by
@@ -193,7 +193,7 @@ theorem sum_vonMangoldt_div_le {N : ℕ} (hN : 1 ≤ N) :
     nlinarith [h1, h2, h3, h4, h5]
   exact le_of_mul_le_mul_left key hN'
 
-/-- **Lemme 6** : `∑_{d ≤ N} (1 + χ₈(d)) Λ(d)/d ≤ log N + 7 log 4 + 34` pour `N ≥ 1`. -/
+/-- **Lemma 6**: `∑_{d ≤ N} (1 + χ₈(d)) Λ(d)/d ≤ log N + 7 log 4 + 34` for `N ≥ 1`. -/
 theorem sum_one_add_chi_vonMangoldt_le {N : ℕ} (hN : 1 ≤ N) :
     ∑ d ∈ Ioc 0 N, (1 + chi d) * Λ d / d ≤ Real.log N + (7 * Real.log 4 + 34) := by
   have h1 := sum_vonMangoldt_div_le hN
@@ -208,9 +208,9 @@ theorem sum_one_add_chi_vonMangoldt_le {N : ℕ} (hN : 1 ≤ N) :
   rw [h3]
   linarith
 
-/-- **Mertens pour les premiers `≡ ±1 (mod 8)`, majoration** :
-`∑_{p ≤ N} (1 + χ₈(p)) log p / p ≤ log N + 7 log 4 + 34` pour `N ≥ 1`. Le poids `1 + χ₈(p)` vaut
-`2` si `p ≡ ±1 (mod 8)`, `0` si `p ≡ ±3 (mod 8)` et `1` pour `p = 2`. -/
+/-- **Mertens for the primes `≡ ±1 (mod 8)`, upper bound**:
+`∑_{p ≤ N} (1 + χ₈(p)) log p / p ≤ log N + 7 log 4 + 34` for `N ≥ 1`. The weight `1 + χ₈(p)` is
+`2` if `p ≡ ±1 (mod 8)`, `0` if `p ≡ ±3 (mod 8)` and `1` for `p = 2`. -/
 theorem sum_primesLE_one_add_chi_le {N : ℕ} (hN : 1 ≤ N) :
     ∑ p ∈ Nat.primesLE N, (1 + chi p) * Real.log p / p ≤ Real.log N + (7 * Real.log 4 + 34) := by
   have hsub : Nat.primesLE N ⊆ Ioc 0 N := fun p hp => by
@@ -228,4 +228,4 @@ theorem sum_primesLE_one_add_chi_le {N : ℕ} (hN : 1 ≤ N) :
         Finset.sum_le_sum_of_subset_of_nonneg hsub hnonneg
     _ ≤ Real.log N + (7 * Real.log 4 + 34) := sum_one_add_chi_vonMangoldt_le hN
 
-end Erdos372Projet
+end Erdos372Project

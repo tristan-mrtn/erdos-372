@@ -1,25 +1,24 @@
 import Mathlib
 
 /-!
-# Piste B, étape 2a : premier théorème de Mertens (forme élémentaire)
+# Track B, step 2a: Mertens' first theorem (elementary form)
 
-Absent de Mathlib v4.33.1. On démontre les deux inégalités utiles pour la suite :
+Not in Mathlib v4.33.1. We prove the two inequalities needed later:
 
-* `mertens_maj` : `∑_{p ≤ n} log p / p ≤ log n + log 4` pour tout `n` ;
-* `mertens_min_pred` : `log n − 1 ≤ ∑_{p ≤ n} log p / (p − 1)` pour `n ≥ 1`.
+* `mertens_upper`: `∑_{p ≤ n} log p / p ≤ log n + log 4` for every `n`;
+* `mertens_lower_pred`: `log n − 1 ≤ ∑_{p ≤ n} log p / (p − 1)` for `n ≥ 1`.
 
-Preuve classique à partir de `log n! = ∑_{p ≤ n} v_p(n!) log p` :
-* `v_p(n!) ≥ ⌊n/p⌋ ≥ n/p − 1` (formule de Legendre), `log n! ≤ n log n` et la borne de
-  Tchebychev `θ(n) ≤ n log 4` (Mathlib) donnent la majoration ;
-* `v_p(n!) ≤ n/(p − 1)` (Mathlib) et la minoration de Stirling `log n! ≥ n log n − n` (Mathlib)
-  donnent la minoration.
+Classical proof from `log n! = ∑_{p ≤ n} v_p(n!) log p`:
+* `v_p(n!) ≥ ⌊n/p⌋ ≥ n/p − 1` (Legendre's formula), `log n! ≤ n log n` and Chebyshev's bound
+  `θ(n) ≤ n log 4` (Mathlib) give the upper bound;
+* `v_p(n!) ≤ n/(p − 1)` (Mathlib) and Stirling's lower bound `log n! ≥ n log n − n` (Mathlib)
+  give the lower bound.
 
-Usage de l'IA : énoncés et preuves rédigés par Claude Opus 5.5 (`claude-opus-5-5`, claude.ai,
-effort réglé par l'application) ; vérifiés par `lake build` et `#print axioms` dans la CI.
-Voir `docs/usage-ia.md`.
+AI usage: statements and proofs written by Claude Opus 5.5 (`claude-opus-5-5`, claude.ai, effort
+set by the app); checked by `lake build` and `#print axioms` in the CI. See `docs/usage-ia.md`.
 -/
 
-namespace Erdos372Projet
+namespace Erdos372Project
 
 open Finset
 
@@ -37,7 +36,7 @@ lemma log_factorial_eq_sum (n : ℕ) :
   · rintro ⟨hpn, hp⟩
     exact ⟨hp, (hp.dvd_factorial).mpr hpn, Nat.factorial_ne_zero n⟩
 
-/-- Premier terme de la formule de Legendre : `⌊n / p⌋ ≤ v_p(n!)`. -/
+/-- First term of Legendre's formula: `⌊n / p⌋ ≤ v_p(n!)`. -/
 lemma div_le_factorization_factorial {p : ℕ} (hp : p.Prime) (n : ℕ) :
     n / p ≤ (Nat.factorial n).factorization p := by
   rcases Nat.lt_or_ge n p with h | h
@@ -51,7 +50,7 @@ lemma div_le_factorization_factorial {p : ℕ} (hp : p.Prime) (n : ℕ) :
     have h2 := Finset.single_le_sum (f := fun i => n / p ^ i) (fun i _ => Nat.zero_le _) h1
     simpa using h2
 
-/-- `n / p − 1 ≤ ⌊n / p⌋` dans `ℝ`. -/
+/-- `n / p − 1 ≤ ⌊n / p⌋` in `ℝ`. -/
 lemma sub_one_le_nat_div (n p : ℕ) (hp : 0 < p) : (n : ℝ) / p - 1 ≤ ((n / p : ℕ) : ℝ) := by
   have hp' : (0 : ℝ) < p := by exact_mod_cast hp
   have h1 : (p : ℝ) * ((n / p : ℕ) : ℝ) + ((n % p : ℕ) : ℝ) = n := by
@@ -61,8 +60,8 @@ lemma sub_one_le_nat_div (n p : ℕ) (hp : 0 < p) : (n : ℝ) / p - 1 ≤ ((n / 
   rw [div_le_iff₀ hp']
   nlinarith
 
-/-- **Premier théorème de Mertens, majoration** : `∑_{p ≤ n} log p / p ≤ log n + log 4`. -/
-theorem mertens_maj (n : ℕ) :
+/-- **Mertens' first theorem, upper bound**: `∑_{p ≤ n} log p / p ≤ log n + log 4`. -/
+theorem mertens_upper (n : ℕ) :
     ∑ p ∈ Nat.primesLE n, Real.log p / p ≤ Real.log n + Real.log 4 := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · have h0 : Nat.primesLE 0 = ∅ := by
@@ -100,12 +99,12 @@ theorem mertens_maj (n : ℕ) :
     linarith
   exact le_of_mul_le_mul_left hsum hn'
 
-/-- **Premier théorème de Mertens, minoration** : pour `n ≥ 1`,
+/-- **Mertens' first theorem, lower bound**: for `n ≥ 1`,
 `log n − 1 ≤ ∑_{p ≤ n} log p / (p − 1)`. -/
-theorem mertens_min_pred {n : ℕ} (hn : 1 ≤ n) :
+theorem mertens_lower_pred {n : ℕ} (hn : 1 ≤ n) :
     Real.log n - 1 ≤ ∑ p ∈ Nat.primesLE n, Real.log p / (p - 1) := by
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn
-  -- `log n! ≤ n ∑ log p / (p − 1)`, car `v_p(n!) ≤ n / (p − 1)`
+  -- `log n! ≤ n ∑ log p / (p − 1)`, since `v_p(n!) ≤ n / (p − 1)`
   have hup : Real.log (Nat.factorial n : ℝ) ≤
       n * ∑ p ∈ Nat.primesLE n, Real.log p / (p - 1) := by
     rw [log_factorial_eq_sum, Finset.mul_sum]
@@ -133,4 +132,4 @@ theorem mertens_min_pred {n : ℕ} (hn : 1 ≤ n) :
     linarith
   exact le_of_mul_le_mul_left hsum hn'
 
-end Erdos372Projet
+end Erdos372Project

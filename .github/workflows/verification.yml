@@ -20,7 +20,7 @@ jobs:
           use-mathlib-cache: true
       - name: Aucun sorry ni axiome ajouté dans les théorèmes déclarés terminés
         working-directory: lean
-        run: bash ../scripts/verif_axiomes.sh
+        run: bash ../scripts/check_axioms.sh
       # En cas d'échec sur une PR, les erreurs Lean sont recopiées dans un commentaire de la PR :
       # cela permet de corriger sans avoir Lean installé (sessions Claude sans accès à Lean).
       - name: En cas d'échec, recopier les erreurs Lean dans un commentaire de la PR
@@ -37,7 +37,7 @@ jobs:
             echo '```'
             (lake build 2>&1 || true) | grep -v -E '^(✔|info:)' | tail -n 150
             echo '--- axiomes ---'
-            (bash ../scripts/verif_axiomes.sh 2>&1 || true) | tail -n 40
+            (bash ../scripts/check_axioms.sh 2>&1 || true) | tail -n 40
             echo '```'
           } > "$RUNNER_TEMP/commentaire.md"
           gh pr comment "$PR" --body-file "$RUNNER_TEMP/commentaire.md"

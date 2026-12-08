@@ -15,7 +15,7 @@ theorem erdos_372 :
 | Piste | But | Statut |
 |---|---|---|
 | B | Chercher une preuve **élémentaire** (sans crible), la question d'Erdős et Pomerance | preuve trouvée dans la famille x² − 2 (Fable, tour 1), formalisée en Lean (#12 à #23) ; relecture humaine à faire |
-| C | Si B aboutit : preuve Lean **inconditionnelle** et PR vers formal-conjectures pour retirer le `sorry` | preuve Lean sans hypothèse : `Erdos372Projet.erdos_372` (`lean/Erdos372/Densite.lean`, #23) ; PR vers formal-conjectures à préparer |
+| C | Si B aboutit : preuve Lean **inconditionnelle** et PR vers formal-conjectures pour retirer le `sorry` | preuve Lean sans hypothèse : `Erdos372Project.erdos_372` (`lean/Erdos372/Density.lean`, #23) ; PR vers formal-conjectures à préparer |
 
 Voir `docs/plan.md` pour le détail des étapes et `docs/etat-de-l-art.md` pour la bibliographie.
 
@@ -48,7 +48,7 @@ scripts/   vérifications numériques
 
 ```sh
 cd lean && lake exe cache get && lake build
-bash ../scripts/verif_axiomes.sh   # depuis lean/ : axiomes des théorèmes terminés
+bash ../scripts/check_axioms.sh   # depuis lean/ : axiomes des théorèmes terminés
 ```
 
-La CI GitHub (`.github/workflows/verification.yml`) refait ces deux vérifications sur chaque PR. Les théorèmes déclarés terminés sont listés dans `lean/Verif.lean` : la CI échoue si l'un d'eux utilise `sorry` ou un axiome autre que `propext`, `Classical.choice` et `Quot.sound`.
+La CI GitHub (`.github/workflows/verification.yml`) refait ces deux vérifications sur chaque PR. Les théorèmes déclarés terminés sont listés dans `lean/Verify.lean` : la CI échoue si l'un d'eux utilise `sorry` ou un axiome autre que `propext`, `Classical.choice` et `Quot.sound`.
