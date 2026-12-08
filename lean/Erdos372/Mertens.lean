@@ -58,9 +58,7 @@ lemma sub_one_le_nat_div (n p : ℕ) (hp : 0 < p) : (n : ℝ) / p - 1 ≤ ((n / 
     exact_mod_cast Nat.div_add_mod n p
   have h2 : ((n % p : ℕ) : ℝ) < p := by exact_mod_cast Nat.mod_lt n hp
   rw [sub_le_iff_le_add]
-  first
-  | rw [div_le_iff₀ hp']
-  | rw [div_le_iff hp']
+  rw [div_le_iff₀ hp']
   nlinarith
 
 /-- **Premier théorème de Mertens, majoration** : `∑_{p ≤ n} log p / p ≤ log n + log 4`. -/
@@ -68,10 +66,7 @@ theorem mertens_maj (n : ℕ) :
     ∑ p ∈ Nat.primesLE n, Real.log p / p ≤ Real.log n + Real.log 4 := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · have h0 : Nat.primesLE 0 = ∅ := by
-      first
-      | decide
-      | rfl
-      | simp [Nat.primesLE, Nat.primesBelow]
+      decide
     have h4 : (0 : ℝ) ≤ Real.log 4 := Real.log_nonneg (by norm_num)
     rw [h0, Finset.sum_empty]
     simpa using h4

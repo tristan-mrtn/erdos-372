@@ -82,9 +82,7 @@ lemma abs_fChi_le (d : ℕ) : |fChi d| ≤ Λ d / d := by
 lemma sum_vonMangoldt_le (N : ℕ) : ∑ d ∈ Ioc 0 N, Λ d ≤ (Real.log 4 + 4) * N := by
   have h := Chebyshev.psi_le_const_mul_self (Nat.cast_nonneg N : (0 : ℝ) ≤ N)
   have e : Chebyshev.psi N = ∑ d ∈ Ioc 0 N, Λ d := by
-    first
-    | rw [Chebyshev.psi, Nat.floor_natCast]
-    | simp [Chebyshev.psi]
+    rw [Chebyshev.psi, Nat.floor_natCast]
   rw [e] at h
   exact h
 
@@ -170,13 +168,9 @@ theorem sum_vonMangoldt_div_le {N : ℕ} (hN : 1 ≤ N) :
   have hN' : (0 : ℝ) < N := Nat.cast_pos.mpr (by omega)
   -- `∑_{d ≤ N} Λ(d) ⌊N/d⌋ = ∑_{n ≤ N} log n`.
   have h1 : ∑ d ∈ Ioc 0 N, Λ d * ((N / d : ℕ) : ℝ) = ∑ n ∈ Ioc 0 N, Real.log n := by
-    first
-    | (rw [← ArithmeticFunction.sum_Ioc_mul_zeta_eq_sum Λ N]
-       refine Finset.sum_congr rfl fun n _ => ?_
-       rw [ArithmeticFunction.coe_mul_zeta_apply, ArithmeticFunction.vonMangoldt_sum])
-    | (have h := ArithmeticFunction.sum_Ioc_mul_zeta_eq_sum Λ N
-       simp only [ArithmeticFunction.vonMangoldt_mul_zeta, ArithmeticFunction.log_apply] at h
-       exact h.symm)
+    rw [← ArithmeticFunction.sum_Ioc_mul_zeta_eq_sum Λ N]
+    refine Finset.sum_congr rfl fun n _ => ?_
+    rw [ArithmeticFunction.coe_mul_zeta_apply, ArithmeticFunction.vonMangoldt_sum]
   -- `∑_{n ≤ N} log n ≤ N log N`.
   have h2 : ∑ n ∈ Ioc 0 N, Real.log n ≤ N * Real.log N := by
     calc ∑ n ∈ Ioc 0 N, Real.log n ≤ ∑ _n ∈ Ioc 0 N, Real.log N := by
@@ -184,9 +178,7 @@ theorem sum_vonMangoldt_div_le {N : ℕ} (hN : 1 ≤ N) :
           have h := Finset.mem_Ioc.mp hn
           exact Real.log_le_log (Nat.cast_pos.mpr h.1) (Nat.cast_le.mpr h.2)
       _ = N * Real.log N := by
-          first
-          | rw [Finset.sum_const, Nat.card_Ioc, Nat.sub_zero, nsmul_eq_mul]
-          | simp
+          rw [Finset.sum_const, Nat.card_Ioc, Nat.sub_zero, nsmul_eq_mul]
   -- `⌊N/d⌋ ≥ N/d − 1`.
   have h3 : ∑ d ∈ Ioc 0 N, Λ d * ((N : ℝ) / d - 1) ≤ ∑ d ∈ Ioc 0 N, Λ d * ((N / d : ℕ) : ℝ) :=
     Finset.sum_le_sum fun d hd => mul_le_mul_of_nonneg_left
