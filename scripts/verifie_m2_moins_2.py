@@ -1,5 +1,5 @@
 """Piste B : vérification numérique de la preuve élémentaire proposée par Fable au tour 1
-(lot msgbatch_01WVAqFMQ3z7Etdihiz7tfe1, réponses t1, t2, t4 et t5 dans fable/resultats/).
+(lot msgbatch_01WVAqFMQ3z7Etdihiz7tfe1, réponses t1, t2, t4 et t5).
 
 Famille : n = x² − 2, n + 1 = (x − 1)(x + 1), n + 2 = x² (la famille de Balog, 2001).
 Idée commune aux quatre réponses :
