@@ -6,7 +6,7 @@ A complete Lean 4 formalization of an elementary proof that there are infinitely
 
 $$P(n) > P(n+1) > P(n+2),$$
 
-where  $P(n)$ is the largest prime factor of $n$. Erdős and Pomerance asked this question in 1978 ([Erdős problem #372](https://www.erdosproblems.com/372)); Balog answered it in 2001 with sieve methods. The proof formalized here only uses Chebyshev-type and Mertens-type estimates, the supplementary law of quadratic reciprocity for 2 and the Chinese remainder theorem.
+where  $P(n)$ is the largest prime factor of  $n$ . Erdős and Pomerance asked this question in 1978 ([Erdős problem #372](https://www.erdosproblems.com/372)); Balog answered it in 2001 with sieve methods. The proof formalized here only uses Chebyshev-type and Mertens-type estimates, the supplementary law of quadratic reciprocity for 2 and the Chinese remainder theorem.
 
 ## Main theorem
 
@@ -24,9 +24,9 @@ The statement is the one of [formal-conjectures](https://github.com/google-deepm
 
 ## The proof in short
 
-Take $n = x^2 - 2$, so that $n + 1 = (x-1)(x+1)$ and $n + 2 = x^2$. Call $x$ a *peak* if $P(x)$ is larger than both $P(x-1)$ and $P(x+1)$. If $x \ge 3$ is not a peak and $x^2 - 2$ has a prime factor larger than $x + 1$, then $n = x^2 - 2$ is a solution. Two peaks are never adjacent, so it is enough that, for all large $X$, more than half of the integers $x \in [3, X]$ have a prime factor of $x^2 - 2$ larger than $X + 1$.
+Take  $n = x^2 - 2$ , so that  $n + 1 = (x-1)(x+1)$  and  $n + 2 = x^2$ . Call  $x$  a  *peak*  if  $P(x)$  is larger than both  $P(x-1)$ and $P(x+1)$ . If  $x \ge 3$  is not a peak and  $x^2 - 2$  has a prime factor larger than  $x + 1$ , then  $n = x^2 - 2$  is a solution. Two peaks are never adjacent, so it is enough that, for all large  $X$ , more than half of the integers  $x \in [3, X]$  have a prime factor of  $x^2 - 2$  larger than  $X + 1$ .
 
-This density statement comes from Chebyshev's argument on $\prod_{x \le X} (x^2 - 2)$: the odd primes dividing some $x^2 - 2$ are the primes $p \equiv \pm 1 \pmod 8$, which carry only half of the usual weight in Mertens' theorem (with the character $\chi_8$ and finite sums only). A finite set $S$ of large primes $q \equiv \pm 1 \pmod 8$ with $\sum_{q \in S} 1/q \ge 1$, and a finite sieve by the Chinese remainder theorem, push the proportion strictly above one half. All constants are explicit.
+This density statement comes from Chebyshev's argument on  $\prod_{x \le X} (x^2 - 2)$ : the odd primes dividing some  $x^2 - 2$  are the primes  $p \equiv \pm 1 \pmod 8$ , which carry only half of the usual weight in Mertens' theorem (with the character  $\chi_8$  and finite sums only). A finite set  $S$  of large primes  $q \equiv \pm 1 \pmod 8$  with  $\sum_{q \in S} 1/q \ge 1$ , and a finite sieve by the Chinese remainder theorem, push the proportion strictly above one half. All constants are explicit.
 
 The complete argument, written step by step as a research article, is in [`docs/erdos-372.pdf`](docs/erdos-372.pdf) (LaTeX source: [`docs/erdos-372.tex`](docs/erdos-372.tex)). Each Lean file follows one section of the article.
 
@@ -36,12 +36,12 @@ The complete argument, written step by step as a research article, is in [`docs/
 |---|---|---|
 | [`lean/Erdos372/Reduction.lean`](lean/Erdos372/Reduction.lean) | Peaks, triplet lemma, reduction to a density statement | § 3 |
 | [`lean/Erdos372/Mertens.lean`](lean/Erdos372/Mertens.lean) | Mertens' first theorem, in elementary form | § 4.1 |
-| [`lean/Erdos372/Character.lean`](lean/Erdos372/Character.lean) | The character $\chi_8$, summation by parts, $L(N) \ge 1/3$ | § 4.2 |
-| [`lean/Erdos372/MertensMod8.lean`](lean/Erdos372/MertensMod8.lean) | Mertens-type bounds for the primes $p \equiv \pm 1 \pmod 8$ | § 4.3, 4.4 |
-| [`lean/Erdos372/Roots.lean`](lean/Erdos372/Roots.lean) | Roots of $x^2 \equiv 2$ modulo prime powers, local bound | § 5 |
+| [`lean/Erdos372/Character.lean`](lean/Erdos372/Character.lean) | The character $\chi_8$, summation by parts,  $L(N) \ge 1/3$  | § 4.2 |
+| [`lean/Erdos372/MertensMod8.lean`](lean/Erdos372/MertensMod8.lean) | Mertens-type bounds for the primes $p \equiv \pm 1 \pmod 8$  | § 4.3, 4.4 |
+| [`lean/Erdos372/Roots.lean`](lean/Erdos372/Roots.lean) | Roots of  $x^2 \equiv 2$ modulo prime powers, local bound | § 5 |
 | [`lean/Erdos372/Sieve.lean`](lean/Erdos372/Sieve.lean) | Finite sieve by the Chinese remainder theorem | § 6 |
-| [`lean/Erdos372/ChebyshevStep.lean`](lean/Erdos372/ChebyshevStep.lean) | Smooth part of $x^2 - 2$ and the inequality $(\star)$ | § 7 |
-| [`lean/Erdos372/Blocks.lean`](lean/Erdos372/Blocks.lean) | Finite sets of primes $q \equiv \pm 1 \pmod 8$ with $\sum 1/q \ge 1$ | § 8 |
+| [`lean/Erdos372/ChebyshevStep.lean`](lean/Erdos372/ChebyshevStep.lean) | Smooth part of  $x^2 - 2$  and the inequality  $(\star)$  | § 7 |
+| [`lean/Erdos372/Blocks.lean`](lean/Erdos372/Blocks.lean) | Finite sets of primes  $q \equiv \pm 1 \pmod 8$  with  $\sum 1/q \ge 1$  | § 8 |
 | [`lean/Erdos372/Density.lean`](lean/Erdos372/Density.lean) | The density statement and the main theorem | § 9 |
 | [`lean/Verify.lean`](lean/Verify.lean) | `#print axioms` for the 45 finished theorems | |
 | [`scripts/`](scripts) | `check_axioms.sh` and the numerical checks `check_*.py` | |
@@ -72,7 +72,7 @@ To rebuild the article: `cd docs && latexmk -pdf erdos-372.tex`.
 
 This project was carried out with Claude models (Anthropic), under the direction of Tristan Martin.
 
-- The proof in the family $x^2 - 2$ was proposed by Claude Fable 5.2 (`claude-fable-5-2`, Anthropic API), in answers to prompts prepared by Tristan Martin; a second round of the same model critiqued it and proposed a formalization plan.
+- The proof in the family  $x^2 - 2$  was proposed by Claude Fable 5.2 (`claude-fable-5-2`, Anthropic API), in answers to prompts prepared by Tristan Martin; a second round of the same model critiqued it and proposed a formalization plan.
 - The Lean formalization, the numerical checks, the article and this README were written by Claude Opus 5.5 (`claude-opus-5-5`, claude.ai).
 - Nothing was accepted on a model's word: every statement was tested numerically, and the whole proof is checked by Lean. The statement itself comes from formal-conjectures and was written by humans.
 - Each pull request states the model, the effort, the role of the AI and how the result was checked. The research log and the registry of every AI contribution, with the cost of the API calls, are kept in the git history, at commit [`db7db4e`](https://github.com/tristan-mrtn/erdos-372/tree/db7db4eff87921044de64aaa50af632ec2ce1e8e/docs).
