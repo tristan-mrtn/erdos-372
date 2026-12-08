@@ -70,3 +70,8 @@
 - Vérification numérique préalable (`scripts/verifie_densite.py`, ajouté à la CI en mode rapide) : certificat linéaire de la contradiction (la somme vaut exactement X, 1 000 points aléatoires) ; données réelles pour X ≤ 3000 et trois ensembles S : sm ≥ log q sur A' (66 434 couples) ; 2|A_X| > X pour tous les X de 11 à 3000. Les paramètres de la preuve (D ≈ 1231, X ≥ e^{D/2} ≈ 10^267) sont hors de portée du calcul.
 - Prochaine idée : lire la CI de #23 ; si elle est verte, la preuve Lean de `erdos_372` est complète et sans condition. Puis : relecture humaine de la preuve (version papier à rédiger à partir des fichiers Lean), nouveauté par rapport à Balog (2001), et piste C (PR vers formal-conjectures, selon leurs règles).
 
+## 2026-12-08
+- CI of #23: green at the first try (`hypDensite`, `erdos_372` and `erdos_372_enonce_officiel` depend only on `propext`, `Classical.choice`, `Quot.sound`; no warning in `Densite.lean`); #23 merged. **The Lean proof of `erdos_372` is complete and unconditional** (first complete commit `f623d6a`, 2026-12-07 23:41 UTC).
+- Cleanup decided by Tristan: remove Track A and `fable/` (with a trace in the AI usage registry), translate the whole repository into English (journal and plan in full), remove every warning. `CLAUDE.md` rewritten in English with the precise specification of the four cleanup PRs (#24): exhaustive list of the Lean warnings from the CI log of #23 (all in `PisteB.lean`, `Mertens.lean`, `MertensMod8.lean`), CI warnings (Node.js 20: move to `actions/checkout@v7` and `actions/setup-python@v7`, both `node24`), rename tables for files, namespace, declarations, scripts and documents.
+- Next idea: cleanup PR 1 (removals), then PRs 2 to 4 in order.
+
