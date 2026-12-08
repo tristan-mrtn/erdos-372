@@ -129,6 +129,7 @@ The local names `hgrand`, `hpic` and `hxpic` became `hbig`, `hpeak` and `hxpeak`
   - formal-conjectures' linter `linter.style.moduleDocstring` allows a single `/-! … -/` block per file that imports formal-conjectures (directly or through `Reduction.lean`): write section titles as regular comments `/- ### … -/`;
   - `push_neg` is deprecated: use `push Not`;
   - a theorem named `star` clashes with `Star.star`.
+- **Article.** The references live in `docs/erdos-372.bib`, typeset with `amsplain` (the AMS style installed in Claude sessions; there is no `biber`). `amsplain` ignores the fields `url` and `doi`: give the addresses that a reader needs in `note`. Build in a scratch copy with `latexmk -pdf`, which runs BibTeX, and compare the warnings of the log with those of `main` (two underfull boxes and one font-expansion warning are known).
 - **Defensive writing:**
   - `calc` with explicit terms rather than long chains of `rw`;
   - `linarith` or `nlinarith` for linear steps (they expand products into monomials), `ring` for identities, divisions included;
@@ -140,6 +141,6 @@ The local names `hgrand`, `hpic` and `hxpic` became `hbig`, `hpeak` and `hxpeak`
 ## Open points
 
 - Human review of the proof, from the article `docs/erdos-372.pdf`.
-- Novelty with respect to Balog (2001, Studia Sci. Math. Hungar. 38, 45–50, DOI 10.1556/sscmath.38.2001.1-4.3): read the paper if Tristan gets it, and do not commit it.
-- Track C: a PR to google-deepmind/formal-conjectures removing the `sorry` of `erdos_372`, following their contribution rules.
+- Novelty with respect to Balog (2001, Studia Sci. Math. Hungar. 38, 45–50, DOI 10.1556/sscmath.38.2001.1-4.3): read the paper if Tristan gets it, and do not commit it. Read also the recent preprints of Z. Yang on the largest prime factors of consecutive integers (arXiv:2607.16032, arXiv:2610.23280, arXiv:2611.25495).
+- Track C: link the proof from google-deepmind/formal-conjectures. There, the `formal_proof` attribute of a `research solved` problem must link to an entry of the Palomar registry (https://palomar-registry.org/, Lean FRO), so register the proof there first. Palomar's rules (PalomarRegistry/PalomarPolicy, `CONTRIBUTING.md`, read on 8 December 2026): a Lean toolchain at least `v4.35.0-rc2` (we use `v4.33.1`, like formal-conjectures `599cfdf`), equal to the toolchain of the Mathlib revision; every `.lean` file in the module system (`module` header); a `Challenge.lean` that imports only Mathlib, so it restates `erdos_372` with formal-conjectures' definition of `Nat.maxPrimeFac`, copied with a docstring; a `Solution.lean` with the same declarations; `comparator.json`; `formalization.yaml`, where only humans are authors and the AI goes under `automation.methods`; dependencies pinned to full SHAs. Tristan submits on submit.palomar-registry.org with a GitHub sign-in. Then a PR to formal-conjectures adds `formal_proof using lean4 at "https://palomar-registry.org/entry.html?id=…"` to `erdos_372`; it needs the Google CLA.
 - Justin Sun prize, entry JSP-000307 (listed as "Lean proof: No"; priority goes to the first commit of a complete proof). Our first complete proof is commit `f623d6a` (2026-12-07 23:41 UTC), merged into `main` as `b20430f`.

@@ -19,7 +19,8 @@ assume `2 |A_X| ≤ X`, where `A_X = {x ∈ [3, X] : P(x² − 2) > X + 1}`:
   contradiction.
 
 Hence `DensityHypothesis`, then `erdos_372` without hypothesis by the reduction of `Reduction.lean`
-(`erdos_372_of_densityHypothesis`), also with the exact type of `Erdos372.erdos_372`.
+(`erdos_372_of_densityHypothesis`), also with the exact type of `Erdos372.erdos_372`, the
+statement of Formal Conjectures (references in `Reduction.lean` and `docs/erdos-372.bib`).
 
 Numerical check done beforehand: `scripts/check_density.py`.
 
