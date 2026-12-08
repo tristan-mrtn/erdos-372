@@ -6,7 +6,7 @@ A complete Lean 4 formalization of an elementary proof that there are infinitely
 
 $$P(n) > P(n+1) > P(n+2),$$
 
-where $P(n)$ is the largest prime factor of $n$. Erdős and Pomerance asked this question in 1978 ([Erdős problem #372](https://www.erdosproblems.com/372)); Balog answered it in 2001 with sieve methods. The proof formalized here only uses Chebyshev-type and Mertens-type estimates, the supplementary law of quadratic reciprocity for 2 and the Chinese remainder theorem.
+where  $P(n)$ is the largest prime factor of $n$. Erdős and Pomerance asked this question in 1978 ([Erdős problem #372](https://www.erdosproblems.com/372)); Balog answered it in 2001 with sieve methods. The proof formalized here only uses Chebyshev-type and Mertens-type estimates, the supplementary law of quadratic reciprocity for 2 and the Chinese remainder theorem.
 
 ## Main theorem
 
