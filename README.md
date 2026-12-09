@@ -22,6 +22,8 @@ The statement is the one of [formal-conjectures](https://github.com/google-deepm
 
 **Status.** The formal proof is complete and checked by the CI on every change. An independent audit of the formalization, by an AI model that took no part in the proof, is in [`AUDIT.md`](AUDIT.md): it found no defect affecting the theorem, and its first finding, the absence of a kernel re-check in the CI, is addressed by [`scripts/replay_kernel.sh`](scripts/replay_kernel.sh), now run by the CI. The mathematical argument has not yet been reviewed by a human expert.
 
+**Palomar registry.** A port of the proof to Lean v4.36.0 and the module system, in [tristan-mrtn/erdos-372-palomar](https://github.com/tristan-mrtn/erdos-372-palomar), is registered on the [Palomar registry](https://palomar-registry.org/) as [PALOMAR-2026-12-09-000012](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-09-000012), at revision `258cbcd`. Palomar checked it with the con-ron and nanoda kernels, which allow only the three standard axioms. Its `Challenge.lean` states `erdos_372` with Mathlib's `Nat.maxPrimeFac`, and the entry proves that this definition agrees with the one of formal-conjectures.
+
 ## The proof in short
 
 Take  $n = x^2 - 2$ , so that  $n + 1 = (x-1)(x+1)$  and  $n + 2 = x^2$ . Call  $x$  a  *peak*  if  $P(x)$  is larger than both  $P(x-1)$ and $P(x+1)$ . If  $x \ge 3$  is not a peak and  $x^2 - 2$  has a prime factor larger than  $x + 1$ , then  $n = x^2 - 2$  is a solution. Two peaks are never adjacent, so it is enough that, for all large  $X$ , more than half of the integers  $x \in [3, X]$  have a prime factor of  $x^2 - 2$  larger than  $X + 1$ .
@@ -78,7 +80,7 @@ To rebuild the article: `cd docs && latexmk -pdf erdos-372.tex`.
 This project was carried out with Claude models (Anthropic), under the direction of Tristan Martin.
 
 - The proof in the family  $x^2 - 2$  was proposed by Claude Fable 5.2 (`claude-fable-5-2`, Anthropic API), in answers to prompts prepared by Tristan Martin; a second round of the same model critiqued it and proposed a formalization plan.
-- The Lean formalization, the numerical checks, the article and this README were written by Claude Opus 5.5 (`claude-opus-5-5`, claude.ai and Claude Code).
+- The Lean formalization, the numerical checks, the article and this README were written by Claude Opus 5.5 (`claude-opus-5-5`, claude.ai and Claude Code). The same model, in Claude Code, ported the formalization for the Palomar registry and prepared the entry.
 - The audit in [`AUDIT.md`](AUDIT.md), with the files of [`lean/audit/`](lean/audit) and the scripts `scripts/audit*.sh`, was carried out by Claude Sonnet 5.5 (`claude-sonnet-5-5`, Claude Code), a model that took no part in the proof or its formalization, run as a separate agent without access to the conversations that produced the proof. It is independent of those conversations, not of the vendor: the three models are Anthropic's.
 - Nothing was accepted on a model's word: every statement was tested numerically, and the whole proof is checked by Lean. The statement itself comes from formal-conjectures and was written by humans.
 - Each pull request states the model, the effort, the role of the AI and how the result was checked. The research log and the registry of every AI contribution, with the cost of the API calls, are kept in the git history, at commit [`db7db4e`](https://github.com/tristan-mrtn/erdos-372/tree/db7db4eff87921044de64aaa50af632ec2ce1e8e/docs).
