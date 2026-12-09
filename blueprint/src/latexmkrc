@@ -1,0 +1,3 @@
+# latexmk configuration for the print version: pdflatex on print.tex.
+$pdf_mode = 1;
+@default_files = ('print.tex');

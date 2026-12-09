@@ -1,0 +1,35 @@
+% Print version of the blueprint, compiled by latexmk with pdflatex: see blueprint/README.md.
+\documentclass[a4paper,11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.8cm]{geometry}
+\usepackage{amssymb, amsthm, amsmath}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\input{macros}
+
+% The blueprint commands only matter for the web version, so LaTeX ignores them. \uses and \proves
+% still read their references, in a box that is never typeset (so they start no paragraph), so that
+% LaTeX warns about a label that does not exist.
+\newcommand{\lean}[1]{}
+\newcommand{\leanok}{}
+\newcommand{\mathlibok}{}
+\newcommand{\notready}{}
+\newcommand{\discussion}[1]{}
+\ExplSyntaxOn
+\NewDocumentCommand{\uses}{m}
+ {\clist_map_inline:nn{#1}{\hbox_set:Nn \l_tmpa_box {\ref{##1}}}\ignorespaces}
+\NewDocumentCommand{\proves}{m}
+ {\clist_map_inline:nn{#1}{\hbox_set:Nn \l_tmpa_box {\ref{##1}}}\ignorespaces}
+\ExplSyntaxOff
+
+\title{Erd\H{o}s problem \#372: blueprint of the Lean proof}
+\author{Tristan Martin}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\input{content}
+\end{document}

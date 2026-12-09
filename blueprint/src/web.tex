@@ -1,0 +1,27 @@
+% Web version of the blueprint, compiled by plasTeX: see blueprint/README.md.
+\documentclass{article}
+
+\usepackage{amssymb, amsthm, amsmath}
+\usepackage{hyperref}
+\usepackage[showmore, dep_graph]{blueprint}
+
+% Inputs stay at the top level of src/: without a TeX installation, plasTeX finds no file in a
+% subfolder.
+\input{macros}
+
+\github{https://github.com/tristan-mrtn/erdos-372}
+% The project builds no API documentation (doc-gen4). leanblueprint links each Lean name to
+% <dochome>/find/#doc/<name>; scripts/blueprint_lean_links.py writes that page, in web/find/,
+% and sends each name to its line in the Lean source.
+\dochome{.}
+
+\title{Erd\H{o}s problem \#372: blueprint of the Lean proof}
+\author{Tristan Martin}
+
+\begin{document}
+\maketitle
+% blueprint.pdf is the print version, which scripts/build_blueprint.sh copies next to the web pages.
+This blueprint is also available as a \href{blueprint.pdf}{PDF}.
+
+\input{content}
+\end{document}

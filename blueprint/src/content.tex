@@ -1,0 +1,768 @@
+% Content of the blueprint, shared by the web and print versions.
+%
+% It follows the article docs/erdos-372.tex. Sections 1 and 3 to 9 hold the numbered statements of
+% the article, in the same order and with the same numbers and labels: keep them in step when the
+% article changes. Section 2 adds numbered entries, which the article does not number: the results
+% used from Mathlib and formal-conjectures, and the notation that the article defines in the text.
+% blueprint/README.md explains how to add an entry and how to check it.
+
+This blueprint presents the formal proof of Erd\H{o}s problem \#372 in this repository, statement by statement, with the Lean declarations of each statement and the dependencies between statements. It follows the article \href{https://github.com/tristan-mrtn/erdos-372/blob/main/docs/erdos-372.pdf}{\emph{Infinitely many $n$ with $P(n) > P(n+1) > P(n+2)$}}, which gives the complete proofs: the proofs below are sketches. Sections~1 and~3 to~9 have the same numbers as in the article, and so do their numbered statements. Section~2 also numbers the results used from Mathlib and formal-conjectures, and the notation that the article defines in the text of later sections, so that they appear in the dependency graph.
+
+Every statement below is formalized in Lean, and the continuous integration checks that every Lean name cited here exists.
+
+\section{Introduction}
+\label{sec:intro}
+
+For an integer $n \ge 2$, let $P(n)$ be its largest prime factor, and set $P(1) = 1$ (Definition~\ref{def:maxPrimeFac}). Erd\H{o}s and Pomerance asked whether $P(n) > P(n+1) > P(n+2)$ holds for infinitely many integers $n$. Balog answered this question in 2001, with sieve methods.
+
+\begin{theorem}
+  \label{thm:main}
+  \lean{Erdos372Project.erdos_372, Erdos372Project.erdos_372_official}
+  \leanok
+  \uses{def:maxPrimeFac}
+  There are infinitely many integers $n \ge 1$ such that $P(n) > P(n+1) > P(n+2)$.
+\end{theorem}
+
+The Lean statement is the one of the formal-conjectures project: \texttt{erdos\_372\_official} has exactly the type of its theorem \texttt{Erdos372.erdos\_372}. The proof of Theorem~\ref{thm:main} is at the end of Section~\ref{sec:assembly}.
+
+The proof works in the family $n = x^2 - 2$, for which $n + 1 = (x-1)(x+1)$ and $n + 2 = x^2$. Section~\ref{sec:reduction} reduces Theorem~\ref{thm:main} to a density statement: for every large $X$, more than half of the integers $x \in [3, X]$ have a prime factor of $x^2 - 2$ larger than $X + 1$. Sections~\ref{sec:mertens} to~\ref{sec:blocks} prove the estimates that Section~\ref{sec:assembly} combines into this density statement: a variant of Chebyshev's argument on $\prod_{x \le X}(x^2 - 2)$, Mertens-type estimates for the primes $p \equiv \pm 1 \pmod 8$, and a finite sieve.
+
+\section{Notation and facts used}
+\label{sec:notation}
+
+Letters $d, k, m, n, x, y$ denote non-negative integers, $p$ and $q$ denote primes, and $X \ge 3$ is an integer. Sums over $d \le N$ run over $1 \le d \le N$, and $[a, b]$ denotes the set of integers $a \le x \le b$. We write $f(x) = x^2 - 2$. As in Mathlib, $\Lambda$ is the von Mangoldt function (\texttt{ArithmeticFunction.vonMangoldt}), and $\psi(y) = \sum_{d \le y} \Lambda(d)$ and $\theta(y) = \sum_{p \le y} \log p$ are Chebyshev's functions (\texttt{Chebyshev.psi} and \texttt{Chebyshev.theta}). Recall that $\sum_{d \mid n} \Lambda(d) = \log n$ for $n \ge 1$, and that $\psi(y) - \theta(y) = \sum_{d \le y,\ d \text{ not prime}} \Lambda(d)$.
+
+\subsection*{Results used from Mathlib}
+
+Theorems~\ref{M:theta} to~\ref{M:crt} are the facts (M1) to (M7) of the article. They are proved in Mathlib, at the version that the repository pins.
+
+\begin{theorem}[M1]
+  \label{M:theta}
+  \lean{Chebyshev.theta_le_log4_mul_x}
+  \mathlibok
+  $\theta(y) \le y \log 4$ for $y \ge 0$.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  This is proved in Mathlib.
+\end{proof}
+
+\begin{theorem}[M2]
+  \label{M:psi}
+  \lean{Chebyshev.psi_le_const_mul_self}
+  \mathlibok
+  $\psi(y) \le (\log 4 + 4)\, y$ for $y \ge 0$.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  This is proved in Mathlib.
+\end{proof}
+
+\begin{theorem}[M3]
+  \label{M:psitheta}
+  \lean{Chebyshev.psi_sub_theta_le_mul_sqrt}
+  \mathlibok
+  There is a constant $C_1$ such that $\psi(y) - \theta(y) \le C_1 \sqrt{y}$ for all $y \ge 0$. The proof in Mathlib gives $C_1 = 3(\log 4 + 4)$. We write $C_1^+ = \max(C_1, 0)$.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  This is proved in Mathlib.
+\end{proof}
+
+\begin{theorem}[M4]
+  \label{M:stirling}
+  \lean{Stirling.le_log_factorial_stirling}
+  \mathlibok
+  $\log n! \ge n \log n - n$ for $n \ge 1$, a consequence of Stirling's lower bound $\log n! \ge n \log n - n + \tfrac12 \log n + \tfrac12 \log(2\pi)$.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  This is proved in Mathlib.
+\end{proof}
+
+\begin{theorem}[M5, Legendre's formula]
+  \label{M:legendre}
+  \lean{Nat.factorization_factorial, Nat.factorization_factorial_le_div_pred}
+  \mathlibok
+  $v_p(n!) \ge \floor{n/p}$ and $v_p(n!) \le n/(p-1)$.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  This is proved in Mathlib.
+\end{proof}
+
+\begin{theorem}[M6]
+  \label{M:two}
+  \lean{ZMod.exists_sq_eq_two_iff}
+  \mathlibok
+  For an odd prime $p$, $2$ is a square modulo $p$ if and only if $p \equiv \pm 1 \pmod 8$.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  This is proved in Mathlib.
+\end{proof}
+
+\begin{theorem}[M7]
+  \label{M:crt}
+  \lean{Nat.modEq_and_modEq_iff_modEq_mul, ArithmeticFunction.sum_Ioc_mul_eq_sum_sum}
+  \mathlibok
+  The Chinese remainder theorem for two coprime moduli; and, for arithmetic functions $a$ and $b$, the exchange of sums
+  \[
+    \sum_{n \le N} (a \ast b)(n) = \sum_{d \le N} a(d) \sum_{m \le N/d} b(m).
+  \]
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  This is proved in Mathlib.
+\end{proof}
+
+\subsection*{The largest prime factor}
+
+\begin{definition}[Largest prime factor]
+  \label{def:maxPrimeFac}
+  \lean{Nat.maxPrimeFac}
+  \leanok
+  For $n \ge 2$, $P(n)$ is the largest prime factor of $n$, and $P(1) = 1$. In Lean, $P$ is \texttt{Nat.maxPrimeFac} from formal-conjectures, the function of the statement of Theorem~\ref{thm:main}.
+\end{definition}
+
+\begin{lemma}
+  \label{lem:P_facts}
+  \lean{Nat.prime_maxPrimeFac_of_one_lt, Nat.maxPrimeFac_dvd, Nat.maxPrimeFac_le, Nat.maxPrimeFac_mul, Nat.maxPrimeFac_pow}
+  \leanok
+  \uses{def:maxPrimeFac}
+  For $m \ge 2$, $P(m)$ is a prime dividing $m$. For every $m$, $P(m) \le m$. For $a, b \ge 1$, $P(ab) = \max(P(a), P(b))$, and $P(m^k) = P(m)$ for $k \ge 1$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  These facts are proved in formal-conjectures.
+\end{proof}
+
+\subsection*{Notation of the later sections}
+
+\begin{definition}[The character $\chi_8$]
+  \label{def:chi}
+  \lean{Erdos372Project.chi, Erdos372Project.chi_mul}
+  \leanok
+  The real Dirichlet character $\chi = \chi_8$ modulo $8$ is given by $\chi(n) = 0$ for $n$ even, $\chi(n) = 1$ if $n \equiv \pm 1 \pmod 8$ and $\chi(n) = -1$ if $n \equiv \pm 3 \pmod 8$. It is completely multiplicative.
+\end{definition}
+
+\begin{definition}[Roots of $x^2 \equiv 2$]
+  \label{def:rootsUpTo}
+  \lean{Erdos372Project.rootsUpTo}
+  \leanok
+  For $d \ge 1$, $N_X(d) = \#\{x \in [3, X] : d \mid f(x)\}$.
+\end{definition}
+
+\begin{definition}[The set $A_X$]
+  \label{def:setA}
+  \lean{Erdos372Project.setA}
+  \leanok
+  \uses{def:maxPrimeFac}
+  $A_X = \{x \in [3, X] : P(f(x)) > X + 1\}$.
+\end{definition}
+
+\begin{definition}[Partial sums of $L(1, \chi_8)$]
+  \label{def:Lchi}
+  \lean{Erdos372Project.Lchi}
+  \leanok
+  \uses{def:chi}
+  For $N \ge 0$, $L(N) = \sum_{m \le N} \chi(m)/m$. The article defines $L(N)$ in Section~4.2.
+\end{definition}
+
+\begin{definition}[Good residues]
+  \label{def:goodResidues}
+  \lean{Erdos372Project.goodResidues}
+  \leanok
+  Let $S$ be a finite set of primes $q \equiv \pm 1 \pmod 8$ and $Q = \prod_{q \in S} q$. A residue $r \in [0, Q)$ is \emph{good} if $r^2 \not\equiv 2 \pmod q$ for every $q \in S$, and $G(S)$ is the set of good residues. The article defines $G(S)$ at the start of Section~6.
+\end{definition}
+
+\begin{definition}[Smooth part]
+  \label{def:smoothWeight}
+  \lean{Erdos372Project.smoothWeight, Erdos372Project.sm}
+  \leanok
+  For $d \ge 1$, let $w_X(d) = \Lambda(d)$ if $d \le X + 1$ or $d$ is not prime, and $w_X(d) = 0$ otherwise. The \emph{smooth part} of $f(x)$ is $s_X(x) = \sum_{d \mid f(x)} w_X(d)$: it is $\log f(x)$ minus the logarithms of the prime factors of $f(x)$ larger than $X + 1$, each counted once. The article defines $w_X$ and $s_X$ at the start of Section~7.
+\end{definition}
+
+\begin{definition}[Blocks]
+  \label{def:blockPrimes}
+  \lean{Erdos372Project.blockPrimes}
+  \leanok
+  \uses{def:chi}
+  For $d \ge 1$, let $F(d) = (1 + \chi(d))\Lambda(d)/d$. For $N \ge 1$, $Q_N$ is the set of primes $q \equiv \pm 1 \pmod 8$ with $N < q \le N^2$. The article defines $F$ and $Q_N$ at the start of Section~8.
+\end{definition}
+
+\section{Reduction to a density statement}
+\label{sec:reduction}
+
+Lean file: \texttt{lean/Erdos372/Reduction.lean}.
+
+\begin{lemma}
+  \label{lem:distinct}
+  \lean{Erdos372Project.maxPrimeFac_ne_succ}
+  \leanok
+  \uses{def:maxPrimeFac}
+  For $m \ge 2$, $P(m) \neq P(m+1)$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:P_facts}
+  $P(m)$ is a prime dividing $m$. If it divided $m + 1$, it would divide $1$.
+\end{proof}
+
+\begin{definition}[Peak]
+  \label{def:IsPeak}
+  \lean{Erdos372Project.IsPeak}
+  \leanok
+  \uses{def:maxPrimeFac}
+  An integer $x \ge 1$ is a \emph{peak} if $P(x-1) < P(x)$ and $P(x+1) < P(x)$.
+\end{definition}
+
+\begin{lemma}
+  \label{lem:peaks}
+  \lean{Erdos372Project.not_isPeak_and_isPeak_succ}
+  \leanok
+  \uses{def:IsPeak}
+  Two consecutive integers $x$ and $x + 1$ are never both peaks.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  If $x$ is a peak then $P(x+1) < P(x)$, and if $x + 1$ is a peak then $P(x) < P(x+1)$.
+\end{proof}
+
+\begin{lemma}[Triplet lemma]
+  \label{lem:triplet}
+  \lean{Erdos372Project.triplet}
+  \leanok
+  \uses{def:IsPeak}
+  Let $x \ge 3$ be an integer which is not a peak, and such that $P(x^2 - 2) > x + 1$. Then $n = x^2 - 2$ satisfies $P(n) > P(n+1) > P(n+2)$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:P_facts, lem:distinct}
+  Since $n + 1 = (x - 1)(x + 1)$ and $n + 2 = x^2$, with $x - 1 \ge 2$,
+  \[
+    P(n+1) = \max\bigl(P(x-1), P(x+1)\bigr) \le x + 1 < P(n), \qquad P(n+2) = P(x).
+  \]
+  As $x$ is not a peak, $P(x) \le P(x-1)$ or $P(x) \le P(x+1)$, and Lemma~\ref{lem:distinct}, applied to $m = x - 1$ and to $m = x$, makes the inequality strict. Hence $P(n+2) < P(n+1)$.
+\end{proof}
+
+\begin{lemma}
+  \label{lem:half}
+  \lean{Erdos372Project.exists_not_isPeak}
+  \leanok
+  \uses{def:IsPeak}
+  Let $A \subseteq [3, X]$ be a set with $2\abs{A} > X$. Then $A$ contains an integer which is not a peak.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:peaks}
+  Otherwise every element of $A$ is a peak, and by Lemma~\ref{lem:peaks} the map $x \mapsto \floor{x/2}$ is injective on $A$. It takes values in $[1, \floor{X/2}]$, so $\abs{A} \le X/2$, a contradiction.
+\end{proof}
+
+\begin{definition}[Density hypothesis]
+  \label{def:DensityHypothesis}
+  \lean{Erdos372Project.DensityHypothesis}
+  \leanok
+  \uses{def:setA}
+  We say that (H) holds if for every $N$ there is an integer $X \ge N$ such that $2\abs{A_X} > X$, that is, more than half of the integers $x \in [3, X]$ satisfy $P(x^2 - 2) > X + 1$.
+\end{definition}
+
+\begin{proposition}
+  \label{prop:reduction}
+  \lean{Erdos372Project.erdos_372_of_densityHypothesis, Erdos372Project.erdos_372_of_densityHypothesis_official}
+  \leanok
+  \uses{def:DensityHypothesis}
+  If (H) holds, then $P(n) > P(n+1) > P(n+2)$ for infinitely many $n$.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:half, lem:triplet, lem:P_facts}
+  For every $N$, take $X \ge N$ with $2\abs{A_X} > X$. By Lemma~\ref{lem:half}, $A_X$ contains some $x$ that is not a peak, and $P(x^2 - 2) > X + 1 \ge x + 1$, so $n = x^2 - 2$ is a solution by Lemma~\ref{lem:triplet}. Moreover $n \ge P(n) > X + 1 > N$.
+\end{proof}
+
+Theorem~\ref{thm:density} proves that $2\abs{A_X} > X$ for every large enough $X$, so (H) holds.
+
+\section{Mertens-type estimates}
+\label{sec:mertens}
+
+Lean files: \texttt{lean/Erdos372/Mertens.lean} (Section~4.1), \texttt{lean/Erdos372/Character.lean} (Section~4.2) and \texttt{lean/Erdos372/MertensMod8.lean} (Sections~4.3 and~4.4). All the estimates of this section are stated with finite sums and explicit constants, valid for every $N$, so that no limit or $L$-function is needed.
+
+\subsection{Mertens' first theorem}
+
+The following elementary form of Mertens' first theorem is part of the formal development. The proof of Theorem~\ref{thm:main} only uses its analogues for $\Lambda$ (Lemma~\ref{lem:mertensLambda}).
+
+\begin{proposition}
+  \label{prop:mertens}
+  \lean{Erdos372Project.mertens_upper, Erdos372Project.mertens_lower_pred}
+  \leanok
+  For every $n$, $\sum_{p \le n} \frac{\log p}{p} \le \log n + \log 4$ (with $\log 0 = 0$), and for $n \ge 1$, $\log n - 1 \le \sum_{p \le n} \frac{\log p}{p - 1}$.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{M:legendre, M:theta, M:stirling}
+  Write $\log n! = \sum_{p \le n} v_p(n!) \log p$. The bound $v_p(n!) \ge n/p - 1$ from (M5), with $\theta(n) \le n \log 4$ (M1) and $\log n! \le n \log n$, gives the first inequality. The bound $v_p(n!) \le n/(p-1)$, with (M4), gives the second.
+\end{proof}
+
+\subsection{The character $\chi_8$ and its partial sums}
+
+\begin{lemma}
+  \label{lem:chisums}
+  \lean{Erdos372Project.abs_sum_Ioc_chi_le}
+  \leanok
+  \uses{def:chi}
+  For $0 \le M \le k$, $\bigl|\sum_{M < n \le k} \chi(n)\bigr| \le 2$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  Let $T(k) = \sum_{0 \le n < k} \chi(n)$. Since $\chi$ has period $8$ and $\sum_{n < 8} \chi(n) = 0$, $T(k)$ only depends on $k \bmod 8$, and its values are $0, 0, 1, 1, 0, 0, -1, -1$. Hence $\abs{T(k)} \le 1$, and the sum is $T(k+1) - T(M+1)$.
+\end{proof}
+
+\begin{lemma}[Summation by parts]
+  \label{lem:abel}
+  \lean{Erdos372Project.abel_ineq}
+  \leanok
+  Let $c, a : \N \to \R$ and $M \le N$. Assume that $\bigl|\sum_{M < n \le k} c(n)\bigr| \le B$ for every $k$, and that $a(n) \ge 0$ and $a(n+1) \le a(n)$ for every $n > M$. Then
+  \[
+    \Bigl|\sum_{M < n \le N} c(n) a(n)\Bigr| \le B\, a(M+1).
+  \]
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  Let $C(n) = \sum_{M < i \le n} c(i)$. Abel's identity gives
+  \[
+    \sum_{M < n \le N} c(n) a(n) = C(N)\, a(N+1) + \sum_{M < n \le N} C(n)\bigl(a(n) - a(n+1)\bigr).
+  \]
+  Each $a(n) - a(n+1)$ is non-negative, and these differences telescope, which bounds the absolute value by $B\, a(M+1)$.
+\end{proof}
+
+\begin{lemma}
+  \label{lem:L}
+  \lean{Erdos372Project.abs_Lchi_sub_le, Erdos372Project.abs_Lchi_le, Erdos372Project.Lchi_ge, Erdos372Project.abs_Lchi_div_sub_le}
+  \leanok
+  \uses{def:Lchi}
+  (a) For $M \le N$, $\abs{L(N) - L(M)} \le \frac{2}{M+1}$; in particular $\abs{L(N)} \le 2$.
+
+  (b) For $N \ge 1$, $L(N) \ge \frac13$.
+
+  (c) For $1 \le d$ and $1 \le N$, $\abs{L(\floor{N/d}) - L(N)} \le \frac{2d}{N}$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:abel, lem:chisums}
+  (a) Lemma~\ref{lem:abel} with $c = \chi$, $a(n) = 1/n$ and $B = 2$ (Lemma~\ref{lem:chisums}); take $M = 0$ for the second claim. (b) The values of $L(N)$ for $N = 1, \dots, 8$ are at least $\frac{7}{15}$, and $L(8) = \frac{64}{105}$; for $N \ge 8$, (a) gives $L(N) \ge L(8) - \frac29 = \frac{122}{315} > \frac13$. (c) Apply (a) to $M = \floor{N/d}$, since $N < d(M+1)$.
+\end{proof}
+
+\begin{lemma}
+  \label{lem:chilog}
+  \lean{Erdos372Project.abs_sum_chi_log_le}
+  \leanok
+  \uses{def:chi}
+  For every $N$, $\Bigl|\sum_{n \le N} \chi(n) \frac{\log n}{n}\Bigr| \le 2$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:abel, lem:chisums}
+  The terms $n = 1$ and $n = 2$ vanish, and $t \mapsto (\log t)/t$ is non-negative and decreasing on $[3, \infty)$, since $3 > e$. Lemma~\ref{lem:abel} with $M = 2$ and $B = 2$ bounds the sum by $2 \cdot \frac{\log 3}{3} < 2$.
+\end{proof}
+
+\subsection{The sum $\sum \chi(d)\Lambda(d)/d$}
+
+\begin{lemma}[Convolution identity]
+  \label{lem:conv}
+  \lean{Erdos372Project.sum_chi_log_eq}
+  \leanok
+  \uses{def:Lchi}
+  For every $N$,
+  \[
+    \sum_{n \le N} \chi(n) \frac{\log n}{n} = \sum_{d \le N} \chi(d) \frac{\Lambda(d)}{d}\, L\bigl(\floor{N/d}\bigr).
+  \]
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:chi, M:crt}
+  Let $a(d) = \chi(d)\Lambda(d)/d$ and $b(m) = \chi(m)/m$. Since $\chi$ is completely multiplicative and $\sum_{d \mid n} \Lambda(d) = \log n$, $(a \ast b)(n) = \chi(n) \log n / n$. The exchange of sums (M7) concludes.
+\end{proof}
+
+\begin{lemma}
+  \label{lem:five}
+  \lean{Erdos372Project.abs_sum_fChi_le}
+  \leanok
+  \uses{def:chi}
+  For every $N$, $\Bigl|\sum_{d \le N} \chi(d)\frac{\Lambda(d)}{d}\Bigr| \le 3\bigl(2 + 2(\log 4 + 4)\bigr)$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:conv, lem:L, lem:chilog, M:psi}
+  Let $N \ge 1$ and let $S_N$ be the sum to bound. By Lemma~\ref{lem:conv}, $\sum_{n \le N} \chi(n)\frac{\log n}{n} = L(N)\, S_N + E$, where Lemma~\ref{lem:L}(c) and (M2) give $\abs{E} \le 2\psi(N)/N \le 2(\log 4 + 4)$. With Lemma~\ref{lem:chilog}, $\abs{L(N)\, S_N} \le 2 + 2(\log 4 + 4)$, and $L(N) \ge \frac13$ by Lemma~\ref{lem:L}(b).
+\end{proof}
+
+\subsection{Mertens for $\Lambda$ and for the primes $p \equiv \pm 1 \pmod 8$}
+
+\begin{lemma}
+  \label{lem:mertensLambda}
+  \lean{Erdos372Project.sum_vonMangoldt_div_ge, Erdos372Project.sum_vonMangoldt_div_le}
+  \leanok
+  For $N \ge 1$,
+  \[
+    \log N - 1 \le \sum_{d \le N} \frac{\Lambda(d)}{d} \le \log N + \log 4 + 4.
+  \]
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{M:stirling, M:psi}
+  Summing $\log n = \sum_{d \mid n}\Lambda(d)$ over $n \le N$ gives $\sum_{d \le N} \Lambda(d) \floor{N/d} = \log N!$. With $\floor{N/d} \le N/d$, (M4) gives the lower bound. With $\floor{N/d} \ge N/d - 1$ and $\log N! \le N \log N$, (M2) gives the upper bound.
+\end{proof}
+
+\begin{lemma}
+  \label{lem:six}
+  \lean{Erdos372Project.sum_one_add_chi_vonMangoldt_le, Erdos372Project.sum_primesLE_one_add_chi_le}
+  \leanok
+  \uses{def:chi}
+  For $N \ge 1$,
+  \[
+    \sum_{d \le N} \bigl(1 + \chi(d)\bigr)\frac{\Lambda(d)}{d} \le \log N + 7\log 4 + 34,
+  \]
+  and the same bound holds for $\sum_{p \le N} (1 + \chi(p)) \frac{\log p}{p}$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:mertensLambda, lem:five}
+  Add Lemmas~\ref{lem:mertensLambda} and~\ref{lem:five}: $(\log 4 + 4) + 3(2 + 2(\log 4 + 4)) = 7 \log 4 + 34$. The terms are non-negative, so the sum over primes is at most the sum over all $d \le N$.
+\end{proof}
+
+Since $1 + \chi(p) = 2$ for $p \equiv \pm 1 \pmod 8$ and $1 + \chi(p) = 0$ for $p \equiv \pm 3 \pmod 8$, Lemma~\ref{lem:six} says that the primes $p \equiv \pm 1 \pmod 8$ carry at most half of the weight of all primes in Mertens' theorem, up to a bounded error.
+
+\section{Roots of $x^2 \equiv 2$ modulo prime powers}
+\label{sec:roots}
+
+Lean file: \texttt{lean/Erdos372/Roots.lean}.
+
+\begin{lemma}
+  \label{lem:classcount}
+  \lean{Erdos372Project.card_le_of_modEq}
+  \leanok
+  Let $m \ge 1$ and let $T \subseteq [0, X]$ be a set whose elements are pairwise congruent modulo $m$. Then $\abs{T} \le \floor{X/m} + 1$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  Two elements of $T$ with the same quotient $\floor{x/m}$ are congruent and differ by less than $m$, so they are equal. Hence $x \mapsto \floor{x/m}$ is injective on $T$, with values in $[0, \floor{X/m}]$.
+\end{proof}
+
+\begin{lemma}
+  \label{lem:local}
+  \lean{Erdos372Project.not_four_dvd_sq_sub_two, Erdos372Project.two_dvd_of_two_dvd_sq_sub_two, Erdos372Project.mod_eight_of_dvd, Erdos372Project.modEq_or_dvd_add}
+  \leanok
+  \uses{def:chi}
+  Let $x \ge 2$.
+
+  (a) $4 \nmid x^2 - 2$, and if $x^2 - 2$ is even then $x$ is even.
+
+  (b) If $p$ is an odd prime dividing $x^2 - 2$, then $p \equiv \pm 1 \pmod 8$, hence $\chi(p^k) = 1$ for every $k$.
+
+  (c) Let $p$ be an odd prime, $j \ge 0$ and $y \ge 2$. If $p^j$ divides $x^2 - 2$ and $y^2 - 2$, then $x \equiv y \pmod{p^j}$ or $p^j \mid x + y$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{M:two}
+  (a) A square is $0$ or $1$ modulo $4$, and $x^2 - 2 \equiv x \pmod 2$. (b) $x^2 \equiv 2 \pmod p$, so $2$ is a square modulo $p$, and (M6) applies. (c) $p^j$ divides $(y - x)(y + x)$. If $p$ divided both factors, it would divide $2y$, hence $y$, hence $2 = y^2 - (y^2 - 2)$, which is impossible.
+\end{proof}
+
+\begin{proposition}
+  \label{prop:NX}
+  \lean{Erdos372Project.card_rootsUpTo_pow_le, Erdos372Project.card_rootsUpTo_two_le, Erdos372Project.card_rootsUpTo_two_pow, Erdos372Project.card_rootsUpTo_le, Erdos372Project.card_rootsUpTo_le_two}
+  \leanok
+  \uses{def:rootsUpTo}
+  (a) For an odd prime $p$ and $j \ge 0$, $N_X(p^j) \le 2(\floor{X/p^j} + 1)$.
+
+  (b) $N_X(2) \le \floor{X/2} + 1$, and $N_X(2^j) = 0$ for $j \ge 2$.
+
+  (c) Hence $N_X(d) \le 2(\floor{X/d} + 1)$ for every prime power $d$, and $N_X(d) \le 2$ for every prime power $d > X$.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:local, lem:classcount}
+  (a) Fix a root $x_0 \in [3, X]$. By Lemma~\ref{lem:local}(c), every root is congruent to $x_0$ or to $-x_0$ modulo $p^j$, and Lemma~\ref{lem:classcount} bounds each of these two sets by $\floor{X/p^j} + 1$. (b) The roots modulo $2$ are even (Lemma~\ref{lem:local}(a)), hence pairwise congruent modulo $2$, and there is no root modulo $4$. (c) This follows from (a) and (b), and $\floor{X/d} = 0$ if $d > X$.
+\end{proof}
+
+\begin{lemma}[Local bound]
+  \label{lem:localbound}
+  \lean{Erdos372Project.vonMangoldt_mul_card_rootsUpTo_le}
+  \leanok
+  \uses{def:rootsUpTo, def:chi}
+  For every $d \ge 1$,
+  \[
+    \Lambda(d)\, N_X(d) \le \bigl(1 + \chi(d)\bigr)\Lambda(d)\Bigl(\frac{X}{d} + 1\Bigr).
+  \]
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{prop:NX, lem:local}
+  Both sides vanish unless $d = p^k$ with $k \ge 1$, and we may assume $N_X(d) \ge 1$. If $p = 2$, then $k = 1$ by Proposition~\ref{prop:NX}(b), $\chi(2) = 0$ and $N_X(2) \le X/2 + 1$. If $p$ is odd, then $\chi(d) = 1$ by Lemma~\ref{lem:local}(b), and $N_X(d) \le 2(X/d + 1)$ by Proposition~\ref{prop:NX}(a).
+\end{proof}
+
+\begin{lemma}
+  \label{lem:nonroots}
+  \lean{Erdos372Project.card_nonRoots_le}
+  \leanok
+  Let $q \equiv \pm 1 \pmod 8$ be prime. At most $q - 2$ residues $r \in [0, q)$ satisfy $r^2 \not\equiv 2 \pmod q$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{M:two}
+  By (M6), $2 \equiv s^2 \pmod q$ for some $s$. The residues of $s$ and $-s$ are roots, and they are distinct: otherwise $q \mid 2s$, so $q \mid s$, hence $q \mid 2$.
+\end{proof}
+
+\section{A finite sieve}
+\label{sec:sieve}
+
+Lean file: \texttt{lean/Erdos372/Sieve.lean}. Let $S$ be a finite set of primes $q \equiv \pm 1 \pmod 8$, and $Q = \prod_{q \in S} q$. Recall the set $G(S)$ of good residues (Definition~\ref{def:goodResidues}).
+
+\begin{proposition}
+  \label{prop:good}
+  \lean{Erdos372Project.card_goodResidues_le}
+  \leanok
+  \uses{def:goodResidues}
+  $\abs{G(S)} \le \prod_{q \in S}(q - 2)$.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:nonroots, M:crt}
+  By induction on $S$. Let $S = S' \cup \{q\}$ with $q \notin S'$, and $Q' = \prod_{q' \in S'} q'$. By the Chinese remainder theorem (M7), the map $r \mapsto (r \bmod q, r \bmod Q')$ sends $G(S)$ injectively into the product of the set of non-roots modulo $q$ and of $G(S')$. Lemma~\ref{lem:nonroots} concludes.
+\end{proof}
+
+\begin{proposition}[Finite sieve]
+  \label{prop:sieve}
+  \lean{Erdos372Project.card_sieve_le, Erdos372Project.card_sieve_le_real, Erdos372Project.prod_one_sub_le_exp, Erdos372Project.card_sieve_le_exp}
+  \leanok
+  Let $E_X(S) = \{x \in [3, X] : q \nmid x^2 - 2 \text{ for every } q \in S\}$. Then
+  \[
+    \abs{E_X(S)} \le \Bigl(\floor{\tfrac{X}{Q}} + 1\Bigr)\prod_{q \in S}(q - 2) \le X \prod_{q \in S}\Bigl(1 - \frac2q\Bigr) + Q \le X \exp\Bigl(-2\sum_{q \in S}\frac1q\Bigr) + Q.
+  \]
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{prop:good}
+  The map $x \mapsto (\floor{x/Q}, x \bmod Q)$ is injective and sends $E_X(S)$ into $[0, \floor{X/Q}] \times G(S)$, so Proposition~\ref{prop:good} gives the first inequality. The second follows from $\prod(1 - 2/q) \le 1$, and the third from $0 \le 1 - 2/q \le \exp(-2/q)$.
+\end{proof}
+
+\section{The Chebyshev step}
+\label{sec:chebyshev}
+
+Lean file: \texttt{lean/Erdos372/ChebyshevStep.lean}. Recall the weight $w_X$ and the smooth part $s_X$ (Definition~\ref{def:smoothWeight}), and the set $A_X$ (Definition~\ref{def:setA}).
+
+\begin{lemma}
+  \label{lem:sm}
+  \lean{Erdos372Project.sm_nonneg, Erdos372Project.sm_le_log, Erdos372Project.sm_eq_log, Erdos372Project.log_le_sm}
+  \leanok
+  \uses{def:smoothWeight, def:setA}
+  Let $x \ge 2$.
+
+  (a) $0 \le s_X(x) \le \log f(x)$.
+
+  (b) If $x \notin A_X$, that is $P(f(x)) \le X + 1$, then $s_X(x) = \log f(x)$.
+
+  (c) If $q \le X + 1$ is a prime dividing $f(x)$, then $\log q \le s_X(x)$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  (a) $0 \le w_X \le \Lambda$ and $\sum_{d \mid n}\Lambda(d) = \log n$. (b) Every prime divisor of $f(x)$ is at most $X + 1$, so $w_X(d) = \Lambda(d)$ for every $d \mid f(x)$. (c) The term $d = q$ contributes $\log q$, and the other terms are non-negative.
+\end{proof}
+
+\begin{lemma}[Exchange of sums]
+  \label{lem:exchange}
+  \lean{Erdos372Project.sum_sm_eq}
+  \leanok
+  \uses{def:smoothWeight, def:rootsUpTo}
+  $\displaystyle\sum_{x \in [3, X]} s_X(x) = \sum_{d \le X^2} w_X(d)\, N_X(d)$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  For $x \in [3, X]$, every divisor of $f(x)$ is at most $f(x) < X^2$. Exchange the two finite sums.
+\end{proof}
+
+\begin{proposition}
+  \label{prop:smupper}
+  \lean{Erdos372Project.sum_sm_le}
+  \leanok
+  \uses{def:smoothWeight}
+  There is a constant $C$ such that, for every $X \ge 3$,
+  \[
+    \sum_{x \in [3, X]} s_X(x) \le X\log X + C X.
+  \]
+  The article takes $C = 51 + 11 \log 4 + 2C_1^+$, with $C_1^+$ as in (M3).
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:exchange, lem:localbound, lem:six, M:psi, prop:NX, M:psitheta}
+  Split the sum of Lemma~\ref{lem:exchange} at $X + 1$. For $d \le X + 1$, $w_X(d) = \Lambda(d)$: Lemma~\ref{lem:localbound}, then Lemma~\ref{lem:six} and (M2), bound this part by $X\bigl(\log(X+1) + 7\log 4 + 34\bigr) + 2(\log 4 + 4)(X + 1)$. For $X + 1 < d \le X^2$, $w_X(d) = 0$ if $d$ is prime; otherwise $w_X(d) = \Lambda(d)$ vanishes unless $d$ is a prime power, and then $N_X(d) \le 2$ by Proposition~\ref{prop:NX}(c). So this part is at most $2\bigl(\psi(X^2) - \theta(X^2)\bigr) \le 2C_1^+ X$ by (M3).
+\end{proof}
+
+\begin{lemma}
+  \label{lem:loglower}
+  \lean{Erdos372Project.sum_log_ge}
+  \leanok
+  For $X \ge 3$, $\displaystyle\sum_{x \in [3, X]} \log f(x) \ge 2X\log X - 3X$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{M:stirling}
+  For $x \ge 2$, $f(x) \ge x^2/2$, so $\log f(x) \ge 2\log x - \log 2$. Since $\sum_{x \in [3, X]} \log x = \log X! - \log 2$, the sum is at least $2\log X! - X\log 2$, and (M4) concludes, with $\log 2 \le 1$.
+\end{proof}
+
+\begin{proposition}[Inequality $(\star)$]
+  \label{prop:star}
+  \lean{Erdos372Project.star_inequality}
+  \leanok
+  \uses{def:smoothWeight, def:setA}
+  There is a constant $C_\star \ge 0$ such that, for every $X \ge 3$,
+  \[
+    X\log X - C_\star X + \sum_{x \in A_X} s_X(x) \le 2 \log X \cdot \abs{A_X}.
+  \]
+  The article takes $C_\star = C + 3$, with $C$ as in Proposition~\ref{prop:smupper}.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:sm, prop:smupper, lem:loglower}
+  By Lemma~\ref{lem:sm}(b), $s_X(x) = \log f(x)$ for $x \in [3, X] \setminus A_X$, hence
+  \[
+    \sum_{x \in [3, X]} \log f(x) = \sum_{x \in [3, X]} s_X(x) + \sum_{x \in A_X}\bigl(\log f(x) - s_X(x)\bigr).
+  \]
+  For $x \le X$, $\log f(x) \le 2\log X$, and Lemma~\ref{lem:loglower} and Proposition~\ref{prop:smupper} conclude.
+\end{proof}
+
+Inequality $(\star)$ already shows that $\abs{A_X} \ge (\frac12 - o(1))X$, since $s_X \ge 0$. The rest of the proof makes $\sum_{x \in A_X} s_X(x)$ large enough to gain a positive proportion.
+
+\section{Blocks of primes $q \equiv \pm 1 \pmod 8$}
+\label{sec:blocks}
+
+Lean file: \texttt{lean/Erdos372/Blocks.lean}. Recall $F(d) = (1 + \chi(d))\Lambda(d)/d$ and the set $Q_N$ of primes $q \equiv \pm 1 \pmod 8$ with $N < q \le N^2$ (Definition~\ref{def:blockPrimes}).
+
+\begin{lemma}[Lower bound on a block]
+  \label{lem:blocklower}
+  \lean{Erdos372Project.sum_block_ge}
+  \leanok
+  \uses{def:blockPrimes}
+  For $N \ge 1$, $\displaystyle\sum_{N < d \le N^2} F(d) \ge \log N - (13\log 4 + 65)$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:mertensLambda, lem:five, lem:six}
+  By Lemmas~\ref{lem:mertensLambda} and~\ref{lem:five} at $N^2$,
+  \[
+    \sum_{d \le N^2} F(d) = \sum_{d \le N^2}\frac{\Lambda(d)}{d} + \sum_{d \le N^2}\chi(d)\frac{\Lambda(d)}{d} \ge 2\log N - 1 - 3\bigl(2 + 2(\log 4 + 4)\bigr).
+  \]
+  By Lemma~\ref{lem:six} at $N$, $\sum_{d \le N} F(d) \le \log N + 7\log 4 + 34$. Subtract.
+\end{proof}
+
+\begin{lemma}[Upper bound on a block]
+  \label{lem:blockupper}
+  \lean{Erdos372Project.sum_block_le, Erdos372Project.one_add_chi_prime, Erdos372Project.prime_term_le, Erdos372Project.nonprime_term_le}
+  \leanok
+  \uses{def:blockPrimes}
+  Let $N \ge 2$ and $B$ be such that $\psi(N^2) - \theta(N^2) \le BN$. Then
+  \[
+    \sum_{N < d \le N^2} F(d) \le 4\log N\sum_{q \in Q_N}\frac1q + 2B.
+  \]
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  A prime $q \in (N, N^2]$ is odd, since $q > N \ge 2$, so $1 + \chi(q)$ is $2$ if $q \equiv \pm 1 \pmod 8$ and $0$ otherwise. As $\log q \le 2\log N$, $F(q) \le 4\log N/q$ if $q \in Q_N$, and $F(q) = 0$ otherwise. For $d$ not prime with $N < d \le N^2$, $F(d) \le 2\Lambda(d)/d \le (2/N)\Lambda(d)$, and these terms add up to at most $(2/N)\bigl(\psi(N^2) - \theta(N^2)\bigr) \le 2B$.
+\end{proof}
+
+\begin{proposition}
+  \label{prop:block}
+  \lean{Erdos372Project.block_ge}
+  \leanok
+  \uses{def:blockPrimes}
+  There is $N_0$ such that $\sum_{q \in Q_N} 1/q \ge \frac18$ for every $N \ge N_0$.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:blocklower, lem:blockupper, M:psitheta}
+  Let $B = C_1^+$, so that $\psi(N^2) - \theta(N^2) \le BN$ by (M3), and $C' = 13\log 4 + 65 + 2B$. For $\log N \ge 2C'$, Lemmas~\ref{lem:blocklower} and~\ref{lem:blockupper} give
+  \[
+    4\log N \sum_{q \in Q_N}\frac1q \ge \log N - C' \ge \frac12\log N.
+  \]
+\end{proof}
+
+\begin{corollary}
+  \label{cor:primeset}
+  \lean{Erdos372Project.exists_primeSet, Erdos372Project.exists_primeSet_aux}
+  \leanok
+  For every $K$ there is a finite set $S$ of primes $q \equiv \pm 1 \pmod 8$, all larger than $K$, with $\sum_{q \in S} 1/q \ge 1$.
+\end{corollary}
+
+\begin{proof}
+  \leanok
+  \uses{prop:block}
+  By induction on $m$, there is such a set with $\sum_{q \in S} 1/q \ge m/8$. Given $S$ for $m$, let $N = \max(N_0, K, \max S)$: the block $Q_N$ is disjoint from $S$, its elements are larger than $K$, and Proposition~\ref{prop:block} adds at least $\frac18$. Take $m = 8$.
+\end{proof}
+
+\section{Proof of the main theorem}
+\label{sec:assembly}
+
+Lean file: \texttt{lean/Erdos372/Density.lean}.
+
+\begin{theorem}
+  \label{thm:density}
+  \lean{Erdos372Project.densityHypothesis_holds, Erdos372Project.exp_neg_two_le}
+  \leanok
+  \uses{def:setA, def:DensityHypothesis}
+  There is $X_0$ such that $2\abs{A_X} > X$ for every $X \ge X_0$. In particular (H) holds.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{prop:star, cor:primeset, lem:sm, prop:sieve}
+  Let $D = 12C_\star + 12$, with $C_\star$ as in Proposition~\ref{prop:star}. Corollary~\ref{cor:primeset} gives a finite set $S$ of primes $q \equiv \pm 1 \pmod 8$ with $\log q > D$ for every $q \in S$ and $\sum_{q \in S} 1/q \ge 1$. Let $Q = \prod_{q \in S} q$ and $X_0 = \max(3, \max S, 12Q, e^{D/2})$, let $X \ge X_0$, and assume that $2\abs{A_X} \le X$.
+
+  If some $q \in S$ divides $f(x)$, then $s_X(x) \ge \log q > D$ by Lemma~\ref{lem:sm}(c). The other elements of $A_X$ lie in $E_X(S)$, which has at most $Xe^{-2} + Q \le \frac{5X}{12}$ elements by Proposition~\ref{prop:sieve}. Adding these bounds to $(\star)$ (Proposition~\ref{prop:star}) cancels every term but $-C_\star X + \frac{DX}{12} = X$, and leaves $X \le 0$, a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+  \proves{thm:main}
+  \leanok
+  \uses{thm:density, prop:reduction}
+  By Theorem~\ref{thm:density}, (H) holds, and Proposition~\ref{prop:reduction} concludes.
+\end{proof}
+
+\section*{Use of AI}
+
+This blueprint was written by Claude Opus~5.5 (Anthropic) from the article, at the request of the author. The continuous integration checks that every Lean name it cites exists. The article describes how AI was used for the proof and its formalization.

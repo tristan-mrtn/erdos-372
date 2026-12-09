@@ -1,6 +1,7 @@
 # Erdős problem #372 in Lean
 
 [![Verification](https://github.com/tristan-mrtn/erdos-372/actions/workflows/verification.yml/badge.svg)](https://github.com/tristan-mrtn/erdos-372/actions/workflows/verification.yml)
+[![Blueprint](https://github.com/tristan-mrtn/erdos-372/actions/workflows/blueprint.yml/badge.svg)](https://github.com/tristan-mrtn/erdos-372/actions/workflows/blueprint.yml)
 
 A complete Lean 4 formalization of an elementary proof that there are infinitely many integers $n$ with
 
@@ -32,6 +33,8 @@ This density statement comes from Chebyshev's argument on  $\prod_{x \le X} (x^2
 
 The complete argument, written step by step as a research article, is in [`docs/erdos-372.pdf`](docs/erdos-372.pdf) (LaTeX source: [`docs/erdos-372.tex`](docs/erdos-372.tex)). Each Lean file follows one section of the article.
 
+**Blueprint.** The [blueprint](https://tristan-mrtn.github.io/erdos-372/) presents the proof statement by statement, with the Lean declarations of each statement, links to their source and the [dependency graph](https://tristan-mrtn.github.io/erdos-372/dep_graph_document.html). It also exists as a [PDF](https://tristan-mrtn.github.io/erdos-372/blueprint.pdf). Its source, and how to build it and add an entry, are in [`blueprint/`](blueprint).
+
 ## Layout
 
 | Path | Content | Article |
@@ -47,7 +50,8 @@ The complete argument, written step by step as a research article, is in [`docs/
 | [`lean/Erdos372/Density.lean`](lean/Erdos372/Density.lean) | The density statement and the main theorem | § 9 |
 | [`lean/Verify.lean`](lean/Verify.lean) | `#print axioms` for the 45 finished theorems | |
 | [`lean/audit/`](lean/audit) | Lean files of the independent audit | |
-| [`scripts/`](scripts) | `check_axioms.sh`, `replay_kernel.sh`, the audit scripts `audit*.sh` and the numerical checks `check_*.py` | |
+| [`blueprint/`](blueprint) | The blueprint: statements, Lean names and dependencies, for the web and PDF versions | |
+| [`scripts/`](scripts) | `check_axioms.sh`, `replay_kernel.sh`, the audit scripts `audit*.sh`, the numerical checks `check_*.py`, and the blueprint scripts `build_blueprint.sh`, `blueprint_lean_links.py` and `check_blueprint_names.sh` | |
 | [`docs/`](docs) | The article (LaTeX source, BibTeX references and PDF) | |
 | [`AUDIT.md`](AUDIT.md) | Independent audit of the formalization (8 December 2026) | |
 
@@ -71,7 +75,7 @@ Every statement was also tested numerically before it was formalized. The script
 for f in scripts/check_*.py; do python3 "$f" --quick; done   # drop --quick for the full ranges
 ```
 
-The [CI](.github/workflows/verification.yml) runs the build, the axiom check, the kernel replay and the quick numerical checks on every push to `main` and on every pull request.
+The [CI](.github/workflows/verification.yml) runs the build, the axiom check, the kernel replay and the quick numerical checks on every push to `main` and on every pull request. A second workflow, [`blueprint.yml`](.github/workflows/blueprint.yml), builds the blueprint and checks that every Lean name it cites exists; on `main`, it publishes the blueprint on GitHub Pages.
 
 To rebuild the article: `cd docs && latexmk -pdf erdos-372.tex`.
 
@@ -80,7 +84,7 @@ To rebuild the article: `cd docs && latexmk -pdf erdos-372.tex`.
 This project was carried out with Claude models (Anthropic), under the direction of Tristan Martin.
 
 - The proof in the family  $x^2 - 2$  was proposed by Claude Fable 5.2 (`claude-fable-5-2`, Anthropic API), in answers to prompts prepared by Tristan Martin; a second round of the same model critiqued it and proposed a formalization plan.
-- The Lean formalization, the numerical checks, the article and this README were written by Claude Opus 5.5 (`claude-opus-5-5`, claude.ai and Claude Code). The same model, in Claude Code, ported the formalization for the Palomar registry and prepared the entry.
+- The Lean formalization, the numerical checks, the article, the blueprint and this README were written by Claude Opus 5.5 (`claude-opus-5-5`, claude.ai and Claude Code). The same model, in Claude Code, ported the formalization for the Palomar registry and prepared the entry.
 - The audit in [`AUDIT.md`](AUDIT.md), with the files of [`lean/audit/`](lean/audit) and the scripts `scripts/audit*.sh`, was carried out by Claude Sonnet 5.5 (`claude-sonnet-5-5`, Claude Code), a model that took no part in the proof or its formalization, run as a separate agent without access to the conversations that produced the proof. It is independent of those conversations, not of the vendor: the three models are Anthropic's.
 - Nothing was accepted on a model's word: every statement was tested numerically, and the whole proof is checked by Lean. The statement itself comes from formal-conjectures and was written by humans.
 - Each pull request states the model, the effort, the role of the AI and how the result was checked. The research log and the registry of every AI contribution, with the cost of the API calls, are kept in the git history, at commit [`db7db4e`](https://github.com/tristan-mrtn/erdos-372/tree/db7db4eff87921044de64aaa50af632ec2ce1e8e/docs).

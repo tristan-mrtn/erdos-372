@@ -1,0 +1,60 @@
+name: Blueprint
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    name: Blueprint (web, PDF, Lean names)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install leanblueprint and LaTeX
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends latexmk lmodern texlive-latex-recommended texlive-fonts-recommended
+          pip install leanblueprint
+      - name: Build the web version and the PDF
+        run: bash scripts/build_blueprint.sh
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: lean
+          use-mathlib-cache: true
+      - name: Every Lean name of the blueprint exists
+        working-directory: lean
+        run: bash ../scripts/check_blueprint_names.sh
+      # The built site, downloadable from the run page of a PR.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: blueprint
+          path: blueprint/web
+      - if: github.event_name == 'push'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: blueprint/web
+
+  # On main only: publishes the blueprint at https://tristan-mrtn.github.io/erdos-372/.
+  deploy:
+    name: Deploy to GitHub Pages
+    if: github.event_name == 'push'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
